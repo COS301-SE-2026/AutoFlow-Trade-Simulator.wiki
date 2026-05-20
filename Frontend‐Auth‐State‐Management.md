@@ -1,3 +1,8 @@
+These documents are outdated.
+
+***
+
+
 ### **Frontend State Management**
 
 All auth state is managed through React Context. This keeps user data and authentication status available throughout the app without prop having to pass props over and over and over.
@@ -91,3 +96,5 @@ export default function Dashboard()
 - **AuthContext:** frontend/context/AuthContext.tsx
 - **useAuth** hook: frontend/lib/hooks/useAuth.ts
 - **apiClient** wrapper: frontend/lib/api.ts
+
+***
