@@ -266,7 +266,77 @@ graph LR
 ```
 
 #### 4.1.9 Design Patterns
+# Gang of Four Design Patterns - Members and Implementations
 
+## 1. Factory Pattern (Creational)
+
+Member Role | Implementation
+---|---
+ConcreteFactory | SessionFactory (via get_session() function)
+Product | Session (SQLModel database session)
+ConcreteFactory | get_auth_service() function
+Product | AuthService
+ConcreteFactory | get_accounts_service() function
+Product | AccountsService
+
+---
+
+## 2. Singleton Pattern (Creational)
+
+Member Role | Implementation
+---|---
+Singleton | Settings class
+getInstance() | get_settings() function with @lru_cache decorator
+Private Constructor | Settings.__init__() (implicit via Pydantic)
+Static Instance | settings = get_settings()
+
+---
+
+## 3. Adapter Pattern (Structural)
+
+Member Role | Implementation
+---|---
+Target | FastAPI route handler function signature
+Adapter | Depends() function from FastAPI
+Adaptee | get_session(), get_auth_service(), get_current_user() functions
+Client | AuthController, AccountsController
+
+---
+
+## 4. Facade Pattern (Structural)
+
+Member Role | Implementation
+---|---
+Facade | AuthService class
+Subsystem Classes | User, Portfolio, SecurityManager, Session
+Facade | AccountsService class
+Subsystem Classes | Portfolio, InternationalAccount, Currency, User
+Client | AuthController, AccountsController
+
+---
+
+## 5. Strategy Pattern (Behavioral)
+
+Member Role | Implementation
+---|---
+Strategy | create_password_hash() (Bcrypt hashing algorithm)
+Strategy | verify_password_hash() (Bcrypt verification algorithm)
+Strategy | create_access_token() (JWT token creation algorithm)
+Strategy | decode_access_token() (JWT decoding algorithm)
+Strategy | get_current_user() (OAuth2PasswordBearer authentication algorithm)
+Context | AuthService, AccountsService
+
+---
+
+## 6. Template Method Pattern (Behavioral)
+
+Member Role | Implementation
+---|---
+AbstractClass | CRUDService (abstract service template)
+TemplateMethod | create(), get_by_id(), get_all(), update(), delete() methods
+ConcreteClass | AuthService
+ConcreteClass | AccountsService
+Client | AuthController, AccountsController
 
 ***
 
