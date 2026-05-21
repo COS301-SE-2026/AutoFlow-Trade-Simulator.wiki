@@ -123,6 +123,39 @@ Each functional requirement must return appropriate HTTP status codes and valida
 
 #### 4.1.6 Quality Requirements
 
+## Availability and Reliability
+   
+   1. The system shall achieve a minimum operational uptime availability of 99.9%, excluding scheduled or pre-announced maintenance windows.
+   2. The system shall execute simulated order transactions with very low latency execution and variance ("slippage") relative to the market feed to 
+      ensure precise synchronization with real-time or near-real-world market prices.
+
+## Performance and Scalability
+
+    1. Backend infrastructure shall efficiently process simultaneous external data API requests and high-volume user transaction traffic without   
+       exceeding standard request-timeout thresholds
+    2. Load balancing shall be employed in the backend with distribution mechanisms to support a high volume of concurrent transactions without 
+       performance degradation 
+
+## Usability and Presentation
+
+    1. The User Interface shall prioritize user-centric design principles to provide an intuitive, minimal-learning curve navigation path optimized 
+       for novice traders and students.
+    2. The web application interface shall be fully responsive, dynamically rendering across mobile, tablet and desktop viewport dimensions.
+
+## Security and Data Integrity
+
+    1. The system shall implement encrypted, secure transaction protocols and a mocked payment gateway configured specifically for a completely safe 
+       virtual sandbox environment.
+    2. Personally Identifiable information shall be encrypted at rest and in transit. All data shall reside in an isolated relational database that is 
+       strictly managed by a dedicated user authentication and authorization service 
+
+## System Constraints and Compliance
+
+    1. The system’s automated data fetching loops and ingest routines shall implement dynamic rate-limiting mechanisms to stay within the maximum 
+       per-minute call quotas imposed by third-party data providers.
+    2. Data caching layers and persistence mechanisms shall strictly adhere to the legal and operational Terms of Use (ToU) defined by all third-
+       party market data suppliers.
+
 #### 4.1.7 API Service Contracts
 
 This section summarizes the primary REST endpoints, expected request/response shapes, and common status codes.
