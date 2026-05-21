@@ -43,6 +43,21 @@ Enumerations:
 
 <img width="830" height="1315" alt="DomainModel" src="https://github.com/user-attachments/assets/e4b5df76-9e44-49c7-876e-d03d184ea447" />
 
+
+#### 4.1.3 User Stories & User Characteristics
+
+Intended Users:
+
+- Primary User (Trader): novice or experienced individual who creates portfolios, places simulated trades, and requests reports to evaluate strategies.
+
+Representative User Stories:
+
+- As a Trader, I want to create a portfolio and execute simulated BUY/SELL orders so I can evaluate strategy performance.
+- As a Trader, I want to view my holdings and transaction log so I can reconcile positions.
+- As a Trader, I want to generate weekly and daily reports for my portfolio so I can compute performance metrics.
+- As a Trader, I want price alerts and notifications so I can react to market movements.
+- As a Trader, I want optional AI-assisted insights so I can improve decision-making.
+
 #### 4.1.4 Use Cases
 
 Actors:
