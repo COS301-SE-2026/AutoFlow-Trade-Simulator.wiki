@@ -1,4 +1,14 @@
-The rest of the specifications are still underway
+## **4.1 Requirements Specifications**
+
+###  **Introduction:**
+
+###  **User Stories:**
+
+###  **API Service Contracts**
+
+
+Domain Model
+
 
 ***
 
