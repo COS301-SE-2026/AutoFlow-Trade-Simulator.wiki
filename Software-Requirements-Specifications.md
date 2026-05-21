@@ -87,6 +87,7 @@ Demo 1 use cases that can currently be shown with the repo:
 - Open the dashboard to view holdings, transactions, and the report placeholder panel.
 - Open the report view to list report rows and trigger report generation for daily or weekly periods.
 
+<img width="342" height="615" alt="RT7DIW_1_dark" src="https://github.com/user-attachments/assets/0d7445ec-5077-4867-8211-c5580efdc74e" />
 
 #### 4.1.5 Functional Requirements
 
