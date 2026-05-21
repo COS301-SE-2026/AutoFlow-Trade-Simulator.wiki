@@ -266,7 +266,6 @@ graph LR
 ```
 
 #### 4.1.9 Design Patterns
-# Gang of Four Design Patterns - Members and Implementations
 
 ## 1. Factory Pattern (Creational)
 
