@@ -237,6 +237,33 @@ Security
 - All endpoints require `Authorization: Bearer <token>` except registration and login. Authorization must verify that the authenticated user is permitted to access requested resources.
 
 #### 4.1.8 Architectural Patterns
+```mermaid
+graph LR
+  subgraph browser["Browser · Docker container: nextjs"]
+    AC["AuthContext\nJWT · sessionStorage"]
+    ACC["AccountContext\naccounts · active state"]
+    API["API client\nfetch · 401 handling"]
+  end
+
+  subgraph backend["FastAPI · Docker container: api"]
+    MW["JWT middleware"]
+    EP["REST endpoints\nauth · accounts · trading"]
+    MK["Mock market data"]
+    MW --> EP
+  end
+
+  subgraph db["Docker container: db"]
+    PG["PostgreSQL\nusers · accounts · trades"]
+    MG["Alembic migrations"]
+  end
+
+  AC -->|"Bearer token"| API
+  ACC --> API
+  API -->|"REST / JSON"| MW
+  EP -->|"ORM"| PG
+  MK --> EP
+  backend -->|"response"| API
+```
 
 #### 4.1.9 Design Patterns
 
