@@ -267,7 +267,7 @@ graph LR
 
 #### 4.1.9 Design Patterns
 
-## 1. Factory Pattern (Creational)
+##### 1. Factory Pattern (Creational)
 
 Member Role | Implementation
 ---|---
@@ -280,7 +280,7 @@ Product | AccountsService
 
 ---
 
-## 2. Singleton Pattern (Creational)
+##### 2. Singleton Pattern (Creational)
 
 Member Role | Implementation
 ---|---
@@ -291,7 +291,7 @@ Static Instance | settings = get_settings()
 
 ---
 
-## 3. Adapter Pattern (Structural)
+##### 3. Adapter Pattern (Structural)
 
 Member Role | Implementation
 ---|---
@@ -302,7 +302,7 @@ Client | AuthController, AccountsController
 
 ---
 
-## 4. Facade Pattern (Structural)
+##### 4. Facade Pattern (Structural)
 
 Member Role | Implementation
 ---|---
@@ -314,7 +314,7 @@ Client | AuthController, AccountsController
 
 ---
 
-## 5. Strategy Pattern (Behavioral)
+##### 5. Strategy Pattern (Behavioral)
 
 Member Role | Implementation
 ---|---
@@ -327,7 +327,7 @@ Context | AuthService, AccountsService
 
 ---
 
-## 6. Template Method Pattern (Behavioral)
+##### 6. Template Method Pattern (Behavioral)
 
 Member Role | Implementation
 ---|---
