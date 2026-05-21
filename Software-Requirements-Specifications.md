@@ -266,6 +266,133 @@ graph LR
 ```
 
 #### 4.1.9 Design Patterns
+```mermaid
+classDiagram
+    %% CREATIONAL PATTERNS
+    
+    %% Factory Pattern
+    class SessionFactory {
+        +get_session() Session$
+    }
+
+    %% Singleton Pattern
+    class Settings {
+        <<singleton>>
+        -database_url: str
+        -secret_key: str
+        +get_settings() Settings$
+    }
+
+    %% STRUCTURAL PATTERNS
+    
+    %% Facade Pattern
+    class AuthService {
+        <<facade>>
+        -session: Session
+        +register() RegistrationResponseDTO
+        +login() LoginResponseDTO
+    }
+
+    class AccountsService {
+        <<facade>>
+        -session: Session
+        +find_all() AccountListResponse
+        +create() AccountResponse
+    }
+
+    %% BEHAVIORAL PATTERNS
+    
+    %% Strategy Pattern
+    class SecurityManager {
+        <<strategy>>
+        +create_password_hash()$
+        +verify_password_hash()$
+        +create_access_token()$
+    }
+
+    %% Template Method Pattern
+    class CRUDService {
+        <<abstract>>
+        #session: Session
+        +create()*
+        +get_by_id()*
+        +delete()*
+    }
+
+    %% Relationships
+    SessionFactory ..> Session : creates
+    Settings ..> SessionFactory : uses
+    
+    AuthService --|> CRUDService : implements
+    AccountsService --|> CRUDService : implements
+    
+    AuthService --> SecurityManager : uses
+    AuthService --> User : manages
+```
+
+#### 1. Factory Pattern (Creational)
+
+Purpose: Create database sessions and service instances without exposing creation logic
+
+Key Members:
+
+    SessionFactory.get_session() - Creates database Session objects
+    get_auth_service() - Creates AuthService instances
+    get_accounts_service() - Creates AccountsService instances
+
+#### 2. Singleton Pattern (Creational)
+
+Purpose: Ensure only one instance of configuration exists throughout the application
+
+Key Members:
+
+    Settings class with @lru_cache decorator
+    Single global configuration: database_url, secret_key, algorithm, redis_url
+    Accessed via get_settings()
+
+#### 3. Adapter Pattern (Structural)
+
+Purpose: Convert dependency injection interface to work with FastAPI route handlers
+
+Key Members:
+
+    FastAPI Depends() function adapts factories for route parameters
+    Depends(get_session) - Adapts session creation for controllers
+    Depends(get_auth_service) - Adapts service creation for controllers
+    Depends(get_current_user) - Adapts authentication for protected routes
+
+#### 4. Facade Pattern (Structural)
+
+Purpose: Provide simplified interface hiding complex business logic from controllers
+
+Key Members:
+
+    AuthService - Hides registration, login, password hashing, token generation
+    AccountsService - Hides portfolio validation, account creation, authorization checks
+    Controllers only call simple methods without knowing implementation details
+
+#### 5. Strategy Pattern (Behavioral)
+
+Purpose: Define interchangeable algorithms for different security operations
+
+Key Members:
+
+    Password Strategy: create_password_hash(), verify_password_hash() (Bcrypt)
+    Token Strategy: create_access_token(), decode_access_token() (JWT)
+    Authentication Strategy: get_current_user() (OAuth2PasswordBearer)
+
+#### 6. Template Method Pattern (Behavioral)
+
+Purpose: Define standard CRUD operation steps that all services follow
+
+Key Members:
+
+    CRUDService abstract template with structure:
+        create() - Validate → Add → Commit → Refresh → Return
+        get_by_id() - Query → Handle None case
+        delete() - Get → Delete → Commit
+    AuthService and AccountsService implement this template
+
 
 ***
 
