@@ -121,6 +121,7 @@ Organized by subsystem:
 
 Each functional requirement must return appropriate HTTP status codes and validation messages.
 
+#### 4.1.6 Quality Requirements
 
 #### 4.1.7 API Service Contracts
 
