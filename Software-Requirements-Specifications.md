@@ -210,6 +210,10 @@ Security
 
 - All endpoints require `Authorization: Bearer <token>` except registration and login. Authorization must verify that the authenticated user is permitted to access requested resources.
 
+#### 4.1.8 Architectural Patterns
+
+#### 4.1.9 Design Patterns
+
 ***
 
 ## **4.2 Design Specifications**
