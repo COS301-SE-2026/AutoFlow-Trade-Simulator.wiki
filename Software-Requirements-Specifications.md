@@ -44,6 +44,7 @@ Enumerations:
 <img width="830" height="1315" alt="DomainModel" src="https://github.com/user-attachments/assets/e4b5df76-9e44-49c7-876e-d03d184ea447" />
 
 
+
 #### 4.1.3 User Stories & User Characteristics
 
 Intended Users:
@@ -55,6 +56,7 @@ Representative User Stories:
 - As a Trader, I want to create a portfolio and execute simulated BUY/SELL orders so I can evaluate strategy performance.
 - As a Trader, I want to view my holdings and transaction log so I can reconcile positions.
 - As a Trader, I want to generate weekly and daily reports for my portfolio so I can compute performance metrics.
+- As a Trader, I want to view report history and trigger new report generation so I can compare periods from the UI.
 - As a Trader, I want price alerts and notifications so I can react to market movements.
 - As a Trader, I want optional AI-assisted insights so I can improve decision-making.
 
@@ -83,6 +85,43 @@ Demo 1 use cases that can currently be shown with the repo:
 - Fetch market-data summary or price history for a ticker.
 - Generate and review report history through the backend API.
 - Open the dashboard to view holdings, transactions, and the report placeholder panel.
+- Open the report view to list report rows and trigger report generation for daily or weekly periods.
+
+
+#### 4.1.5 Functional Requirements
+
+Organized by subsystem:
+
+- Auth (API):
+	- FR-A1: Provide secure user registration, login, and JWT-based authentication.
+	- FR-A2: Enforce per-user authorization for portfolios, accounts, and reports.
+
+- Portfolio / Accounts (API & DB):
+	- FR-P1: Create, read, update, and delete portfolios.
+	- FR-P2: Create `InternationalAccount` with currency and track balances.
+	- FR-P3: Validate and update balances atomically when processing transactions.
+
+- Trading / Transactions (Core):
+	- FR-T1: Accept trade requests and persist `Transaction` with direction, quantity, price, executed_at.
+	- FR-T2: Update account balances and holdings in ACID transactions.
+
+- Market Data (Service Layer):
+	- FR-M1: Provide an adapter interface supporting mock and real market-data providers.
+	- FR-M2: Expose historical OHLCV retrieval for a symbol and interval used by report generation.
+
+- Reporting (Background Jobs & API):
+	- FR-R1: Create `Report` and related `ReportSection` rows for a user for daily and weekly periods.
+	- FR-R2: Provide API endpoints to trigger generation and to retrieve report history.
+
+- Frontend:
+	- FR-F1: Allow users to view holdings, place trades, view report history, generate reports, and review transaction logs via the web UI.
+
+- Admin / Dev Tools:
+	- FR-D1: Seed and reset environments; provide mock data generation utilities.
+
+Each functional requirement must return appropriate HTTP status codes and validation messages.
+
+
 #### 4.1.7 API Service Contracts
 
 This section summarizes the primary REST endpoints, expected request/response shapes, and common status codes.
