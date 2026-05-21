@@ -1,23 +1,48 @@
 ## **4.1 Requirements Specifications**
 
-###  **Introduction:**
+#### 4.1.1 Introduction
+#### 4.1.1 Introduction
 
-###  **User Stories:**
+AutoFlow Trade Simulator is a safe, realistic sandbox for students, instructors, researchers, and developers to practice portfolio management, simulated trading, and reporting without financial risk. The system covers user authentication, portfolios, international accounts, transactions, periodic reports, market-data integration, and a Next.js frontend backed by a FastAPI REST API.
 
-###  **API Service Contracts:**
+Primary goals:
 
-###  **Domain Model:**
+- Support repeatable trade and holdings simulation.
+- Generate clear daily and weekly performance reports.
+- Provide secure per-user isolation across all data.
+- Allow mock or live market-data adapters where permitted.
 
-###  **Functional Requirements:**
+Primary user:
 
-###  **Quality Requirements:**
+- Trader: a student or individual learner who creates portfolios, places trades, and reviews holdings and reports.
 
-###  **Architectural Patterns:**
+Key constraints:
 
-###  **Design Patterns:**
+- Price and market-data updates must respect provider caching and rate limits.
+- Free-tier hosting may impose memory and cold-start limits.
+- Any AI features must rely on local or on-premise models.
 
+#### 4.1.2 Domain Model (UML)
 
+Refer to the UML class diagram below. Key elements implemented in `backend/app/models` include:
 
+- `User`: identity and credentials.
+- `Portfolio`: owned by `User`; contains `InternationalAccount` entries and a cash balance.
+- `InternationalAccount`: currency-denominated account linked to a `Portfolio`.
+- `Currency`: code and name for denominations.
+- `Asset` / `StockAsset`: tradable instruments; `StockAsset` specializes `Asset`.
+- `Transaction`: trade records (direction, quantity, price, timestamp) associated with an `InternationalAccount`.
+- `Report`: metadata record for generated reports (`user_id`, `period`, `generated_at`).
+- `ReportSection`: one row per ticker in a `Report` holding open/close/high/low/pct_change metrics.
+
+Enumerations:
+
+- `Direction`: BUY / SELL.
+- `Period`: daily / weekly.
+
+### Domain Model Diagram
+
+<img width="830" height="1315" alt="DomainModel" src="https://github.com/user-attachments/assets/e4b5df76-9e44-49c7-876e-d03d184ea447" />
 
 ***
 
