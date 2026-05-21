@@ -43,6 +43,119 @@ Enumerations:
 
 <img width="830" height="1315" alt="DomainModel" src="https://github.com/user-attachments/assets/e4b5df76-9e44-49c7-876e-d03d184ea447" />
 
+#### 4.1.4 Use Cases
+
+Actors:
+
+- Trader (primary)
+- System (background jobs)
+
+High-level Use Cases:
+
+- Authenticate / Authorize user (login, token refresh).
+- Create / Manage Portfolio (create, rename, view).
+- Manage International Accounts (create account in currency, deposit/withdraw simulated cash).
+- Place Trade (submit BUY/SELL, record Transaction).
+- View Holdings & Transaction Log (read endpoints + frontend views).
+- Generate Report (user-triggered or scheduled background job; produces Report + ReportSection records).
+- Seed / Reset Data (dev/instructor utility).
+- Integrate Market Data (plug in mock or live data adapter).
+
+Demo 1 use cases that can currently be shown with the repo:
+
+- Register and log in a user.
+- Create or view an authenticated account.
+- Fetch market-data summary or price history for a ticker.
+- Generate and review report history through the backend API.
+- Open the dashboard to view holdings, transactions, and the report placeholder panel.
+#### 4.1.7 API Service Contracts
+
+This section summarizes the primary REST endpoints, expected request/response shapes, and common status codes.
+
+- Auth
+	- `POST /auth/register` — body: `{email, password, full_name}`; responses: `201 Created` (user), `400` validation.
+	- `POST /auth/login` — body: `{email, password}`; responses: `200 OK` (`{access_token, token_type}`), `401` unauthorized.
+	- `POST /auth/refresh` — body: `{refresh_token}`; responses: `200 OK`, `401`.
+
+- Portfolios
+	- `GET /portfolios` — responses: `200 OK` (list of portfolios for user).
+	- `POST /portfolios` — body: `{name}`; responses: `201 Created` (portfolio), `422` validation.
+	- `GET /portfolios/{id}` — responses: `200 OK`, `403` forbidden, `404` not found.
+
+- International Accounts
+	- `POST /portfolios/{id}/accounts` — body: `{currency_code, initial_balance}`; responses: `201 Created`.
+	- `GET /portfolios/{id}/accounts` — responses: `200 OK`.
+
+- Transactions / Trading
+	- `POST /transactions` — body: `{account_id, asset_id, direction, quantity, price}`; responses: `201 Created`, `400/422` validation, `409` insufficient balance.
+	- `GET /transactions?portfolio_id={id}` — responses: `200 OK`.
+
+- Reports
+	- `POST /reports` — body: `{period}` (daily|weekly); responses: `201 Created` (report section created) or `202 Accepted` if queued.
+	- `GET /reports` — responses: `200 OK` (list of `ReportSection` entries for user).
+
+Errors and Validation:
+
+- Use standard HTTP status codes with error bodies: `{detail: string, code?: string}`. Validation errors return `422` with field-level messages; authentication returns `401`.
+
+Security:
+
+- All endpoints require `Authorization: Bearer <token>` except registration/login. Enforce per-user authorization checks on resource access.
+
+API Details and Schemas
+
+Auth
+
+- `POST /auth/register`
+	- Request JSON: {"email": "user@example.com", "password": "strongpass", "full_name": "Full Name"}
+	- Success Response (201): {"id": 123, "email": "user@example.com", "full_name": "Full Name"}
+	- Errors: 400 Bad Request, 422 Unprocessable Entity
+
+- `POST /auth/login`
+	- Request JSON: {"email": "user@example.com", "password": "strongpass"}
+	- Success Response (200): {"access_token": "<jwt>", "token_type": "bearer", "expires_in": 3600}
+	- Errors: 401 Unauthorized
+
+Portfolios
+
+- `GET /portfolios`
+	- Success Response (200): [ {"id": 1, "name": "My Portfolio", "cash_balance": "10000.00"}, ... ]
+
+- `POST /portfolios`
+	- Request JSON: {"name": "Portfolio Name"}
+	- Success Response (201): {"id": 2, "name": "Portfolio Name"}
+
+International Accounts
+
+- `POST /portfolios/{id}/accounts`
+	- Request JSON: {"currency_code": "USD", "initial_balance": "1000.00"}
+	- Success Response (201): {"id": 5, "portfolio_id": 2, "currency_code": "USD", "balance": "1000.00"}
+
+Transactions
+
+- `POST /transactions`
+	- Request JSON: {"account_id": 5, "asset_id": 12, "direction": "BUY", "quantity": 10, "price": "125.50"}
+	- Success Response (201): {"id": 42, "account_id": 5, "asset_id": 12, "direction": "BUY", "quantity": 10, "price": "125.50", "executed_at": "2026-05-21T12:34:56Z"}
+	- Errors: 409 Conflict for insufficient balance, 422 for invalid payload
+
+Reports
+
+- `POST /reports`
+	- Request JSON: {"period": "daily"}
+	- Synchronous Success (201): returns created `ReportSection` object
+	- Async/Queued Success (202): {"status": "queued", "message": "Report generation queued"}
+
+- `GET /reports`
+	- Success Response (200): [ {"report_id": 10, "ticker": "AAPL", "open_price": "150.00", "close_price": "152.50", "pct_change": 1.67, "period_high": "153.00", "period_low": "149.00"}, ... ]
+
+Error format
+
+- Standard error response: {"detail": "Human readable message", "code": "optional_machine_code"}
+
+Security
+
+- All endpoints require `Authorization: Bearer <token>` except registration and login. Authorization must verify that the authenticated user is permitted to access requested resources.
+
 ***
 
 ## **4.2 Design Specifications**
