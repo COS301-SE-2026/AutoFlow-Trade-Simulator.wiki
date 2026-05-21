@@ -1,7 +1,6 @@
 ## **4.1 Requirements Specifications**
 
 #### 4.1.1 Introduction
-#### 4.1.1 Introduction
 
 AutoFlow Trade Simulator is a safe, realistic sandbox for students, instructors, researchers, and developers to practice portfolio management, simulated trading, and reporting without financial risk. The system covers user authentication, portfolios, international accounts, transactions, periodic reports, market-data integration, and a Next.js frontend backed by a FastAPI REST API.
 
