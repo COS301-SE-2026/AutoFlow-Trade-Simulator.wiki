@@ -4,10 +4,19 @@
 
 ###  **User Stories:**
 
-###  **API Service Contracts**
+###  **API Service Contracts:**
+
+###  **Domain Model:**
+
+###  **Functional Requirements:**
+
+###  **Quality Requirements:**
+
+###  **Architectural Patterns:**
+
+###  **Design Patterns:**
 
 
-Domain Model
 
 
 ***
