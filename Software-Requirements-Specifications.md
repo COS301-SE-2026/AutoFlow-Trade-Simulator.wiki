@@ -410,11 +410,36 @@ In addition to that, UI statuses and such should be accompanied by intuitive ico
 #### **Accessibility:**
 Guidelines are in place for the usage of colors to accommodate colorblind users. Additionally we will be using icons and patterns to indicate statuses instead of depending solely on colors. For example, instead of the 'traditional' red/green, we can instead use the suggested orange and primary blue color.
 
-### **4.2.2 Wireframes**
+### **4.2.2 Wireframes
 
 #### **Screen Layouts:**
+##### **Splash page:**
+<img width="619" height="838" alt="image" src="https://github.com/user-attachments/assets/8cf93e56-2569-4daf-a56f-cfe8ea48434e" />
+
+##### **Sign up page:**
+<img width="843" height="591" alt="image" src="https://github.com/user-attachments/assets/b2af59b4-96e2-4246-8171-5b74f3a9735d" />
+
+##### **Log in page:**
+<img width="837" height="588" alt="image" src="https://github.com/user-attachments/assets/3b021a23-9b02-46b8-9a4f-805eef1ceccc" />
+
+##### **Dashboard page:**
+<img width="832" height="858" alt="image" src="https://github.com/user-attachments/assets/358ce1b2-5256-442c-98f1-c6654f2e2d18" />
+
+##### **Portfolio page:**
+<img width="836" height="781" alt="image" src="https://github.com/user-attachments/assets/bbf05d85-202b-4965-9ae3-2f9bf5e0d803" />
+
+##### **Trade/markets page:**
+<img width="847" height="671" alt="image" src="https://github.com/user-attachments/assets/ac39073e-3fa3-43da-a7fa-026752fff326" />
+
+##### **Leaderboard page:**
+<img width="739" height="786" alt="image" src="https://github.com/user-attachments/assets/7addbccb-8140-4ebf-bbe0-a7885db1d819" />
+
+##### **AI Assistant page:**
+<img width="1080" height="742" alt="image" src="https://github.com/user-attachments/assets/1d60d6c5-5b52-4e9b-b153-1a5b7d9ccf2a" />
 
 #### **Navigation Flow:**
+Find below an image attached that shows the navigation from page to page.
+<img width="587" height="663" alt="image" src="https://github.com/user-attachments/assets/fb5fc10f-fc7e-47db-ab72-fc93abf06745" />
 
 #### **Component Placement:**
 
