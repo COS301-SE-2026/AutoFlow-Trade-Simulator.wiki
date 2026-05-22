@@ -383,7 +383,8 @@ other UI elements. This ensures readability and a clear visual hierarchy.
 
 
 #### **Logo and Inconography:**
-Still in progress. will be at least 44x44px for accessibility.
+<img width="44" height="44" alt="autoflowlogo" src="https://github.com/user-attachments/assets/7e29d6f6-9cbf-45c0-936a-aa374730e7de" />
+It's minimalist, it's professional, and it visually communicates "automated financial growth" in a fraction of a second.
 
 #### **Design Principles:**
 - **Dark First:** The interface is designed with for dark environments. Because of the nature of 
