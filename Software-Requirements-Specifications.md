@@ -384,7 +384,9 @@ other UI elements. This ensures readability and a clear visual hierarchy.
 
 #### **Logo and Inconography:**
 <img width="44" height="44" alt="autoflowlogo" src="https://github.com/user-attachments/assets/7e29d6f6-9cbf-45c0-936a-aa374730e7de" />
-It's minimalist, it's professional, and it visually communicates "automated financial growth" in a fraction of a second.
+
+***
+Minimalistic, professional, and visually communicates "financial growth". This idea aims to coerce users into exploring the world of free, 'hands-off' AI trading.
 
 #### **Design Principles:**
 - **Dark First:** The interface is designed with for dark environments. Because of the nature of 
@@ -392,12 +394,21 @@ It's minimalist, it's professional, and it visually communicates "automated fina
 - **Accessibility over aesthetics:** Color choices have guidelines that will help developers create and choose colors that are colorblind-accessible. 
 In addition to that, UI statuses and such should be accompanied by intuitive icons instead of solely depending on color.
 - **Responsiveness:** Layout uses a check of <= 720px, which is when it collapses the grid into a column.
-- **Consistency:** Shared component classes (.card, .button, .badge, .status) ensures a consistent and uniform border-radius, spacing and usage of color accross all views
+- **Consistency:** Shared component classes (.card, .button, .badge, .status) ensures a consistent and uniform border-radius, spacing and usage of color across all views
 
-#### **UI Componenent Styling:**
+#### **UI Component Styling:**
+|Component|Background/Color Configuration|Border & Radius Specs|Typography & Sizing|
+|---|:---:|:---:|:---:|
+| **Hero Panel (`.hero`)** | `var(--panel)` (40% opaque deep purple) with `backdrop-filter: blur(12px)` | `1px solid var(--border)` (8% white); Radius: `28px` | Padding: `32px` |
+| **Data Card (`.card`)** | 60% opaque midnight charcoal (`rgba(20, 20, 32, 0.6)`) | `1px solid var(--border)`; Radius: `22px` | Padding: `22px`; Heading margin-bottom: `10px` |
+| **Primary Button** | Background: `var(--accent)` (`#262262`); Text: `#ffffff` | Border: `1px solid transparent`; Radius: `12px` | Padding: `14px 18px`; Weight: `700`; Center-aligned |
+| **Secondary Button** | Background: `rgba(255, 255, 255, 0.05)`; Text: `inherit` | Border: `1px solid var(--border)`; Radius: `12px` | Padding: `14px 18px`; Weight: `700` |
+| **Badge (`.badge`)** | 20% opaque purple (`rgba(38, 34, 98, 0.2)`); Text: `var(--blue)` | Radius: `999px` (Capsule-shape) | Font-size: `0.85rem`; Weight: `700`; Gap: `8px` |
+| **Status Pod (`.status`)** | 50% opaque dark background (`rgba(20, 20, 32, 0.5)`) | `1px solid var(--border)`; Radius: `14px` | Padding: `0.6rem 0.85rem`; Inline-flex |
+| **Code Window (`.code`)** | Fixed background: `#0d0d15`; Text: `#e5e5e5` | Radius: `16px` | Font: `SFMono-Regular`, monospace; Sizing: `0.95rem` |
 
 #### **Accessibility:**
-Guidelines are in place for the usage of colors to accomodate colorblind users. Additionally we will be using icons and patterns to indicate statuses instead of depending solely on colors. For example, instead of the 'traditional' red/green.
+Guidelines are in place for the usage of colors to accommodate colorblind users. Additionally we will be using icons and patterns to indicate statuses instead of depending solely on colors. For example, instead of the 'traditional' red/green, we can instead use the suggested orange and primary blue color.
 
 ### **4.2.2 Wireframes**
 
