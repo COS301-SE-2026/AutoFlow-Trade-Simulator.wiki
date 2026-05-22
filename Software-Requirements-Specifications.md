@@ -441,9 +441,6 @@ Guidelines are in place for the usage of colors to accommodate colorblind users.
 Find below an image attached that shows the navigation from page to page.
 <img width="587" height="663" alt="image" src="https://github.com/user-attachments/assets/fb5fc10f-fc7e-47db-ab72-fc93abf06745" />
 
-#### **Component Placement:**
-
-#### **User Interaction Points:**
-
 #### **Annotations:**
+Outside of the typical, nowadays intuitive design choices of highlighting tabs we are currently on, or filters currently selected. Or you'll find in the portfolio section that there is a circle that would be filled in to give users an idea of what percentage of their portfolio consists of what asset.
 
