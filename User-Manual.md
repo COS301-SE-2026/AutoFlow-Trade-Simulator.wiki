@@ -8,12 +8,22 @@ The manual goes over how to:
 * Logging into an existing account
 * General Navigation
 * Viewing and learning a trading strategy
-* Creating a trading account
+* Creating a trading account (Local/International)
 * Buy and selling stocks
-* Greeks
+* _Greeks calculation_
 * Viewing historical data
 
 ## Features
+
+The current version of the autoflow trading website (v 2.0) currently has
+
+* Buying and selling
+* View portfolio
+* Creating a trading account (Local/International)
+* _Greeks calculation_
+* Learning a strategy
+* Historical data simulations
+* Stock market simulation
 
 ## Getting started
 
@@ -29,7 +39,7 @@ The manual goes over how to:
 
 ### Homepage/Dashboard
 
-### Creating a trading account
+### Creating a trading account (Local/International)
 
 #### Trading (Buying/Selling)
 
