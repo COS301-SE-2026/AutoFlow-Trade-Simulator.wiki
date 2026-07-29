@@ -1,28 +1,32 @@
 ## Introduction
 
-Autoflow is a simulated trading platform that gives real world experience in trading without any risk involved. The Autoflow website allows you to trade in multiple foreign currencies while easily displaying all relevant information. Autoflow also allow for more detailed analyses of learning strategies with the automated Greeks calculation.
+Autoflow is a simulated trading platform designed to give real world experience in trading without any financial risk involved. Practice trading in multiple foreign currencies, analyze investment strategies, explore options calculations and test your skills with historical market simulations.  
 
-The manual goes over how to:
+## Table of Contents
 
-* Sign up to the app
-* Logging into an existing account
-* General Navigation
-* Viewing and learning a trading strategy
-* Creating a trading account (Local/International)
-* Buy and selling stocks
-* Greeks calculations
+1. Features Overview
+2. Getting Started
+   *  Creating an account
+   *  Signing in
+   *  General navigation
+3. Features Walkthrough
+   *  Dashboard
+   *  Managing trading accounts
+   *  Historical simulations
+   *  Options and Greeks
+4. TroubleShooting
+5. Frequently Asked Questions (FAQ)
+
 
 ## Features
 
-The current version of the autoflow trading website (v 2.0) currently has:
+Version 2.0 of the Autoflow platform includes:
 
-* Buying and selling
-* View portfolio
-* Creating a trading account (Local/International)
-* Greeks calculations
-* Learning a strategy
-* Historical data simulations
-* Stock market simulation
+* Simulated Trading: Buy and sell stocks in a risk-free enviroment.
+* Account Management: Create and manage multiple local or international trading accounts.
+* Portfolio Tracking: View your open positions, balances, and overall performance.
+* Educational materials: Learn trading strategies.
+* Greeks Calculations: Analyze risk with automated Greeks calculations. 
 
 ## Getting started
 
