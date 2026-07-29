@@ -6,13 +6,13 @@
  
 ---
  
-# 3.2.2.1 Overview
+## 3.2.2.1 Overview
  
 AutoFlow Trade Simulator is a virtual trading and investment platform with gamified learning features. This section defines the technology stack, platforms, environments, and infrastructure required to build, deploy, and operate the system.
  
 ---
  
-# 3.2.2.2 Platform Requirements
+## 3.2.2.2 Platform Requirements
  
 | Requirement               | Description                                                 |
 |---------------------------|-------------------------------------------------------------|
@@ -23,14 +23,14 @@ AutoFlow Trade Simulator is a virtual trading and investment platform with gamif
  
 ---
  
-# 3.2.2.3 Software Architecture
+## 3.2.2.3 Software Architecture
  
 - **Architecture Style:** N-tier
 - **Deployment Model:** Cloud (Vercel frontend, AWS backend)
 - **Client-Server Model:** REST API with async request/response
 ---
  
-# 3.2.2.4 Technology Stack
+## 3.2.2.4 Technology Stack
  
 ### Frontend
 | Component        | Technology/Framework      | Version        |
@@ -72,7 +72,7 @@ AutoFlow Trade Simulator is a virtual trading and investment platform with gamif
  
 ---
  
-# 3.2.2.5 Third-Party Integrations & APIs
+## 3.2.2.5 Third-Party Integrations & APIs
  
 | Integration      | Purpose                                                                               | Provider                                                                                      |
 |------------------|---------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
@@ -81,7 +81,7 @@ AutoFlow Trade Simulator is a virtual trading and investment platform with gamif
  
 ---
  
-# 3.2.2.6 Development Environment & Tools
+## 3.2.2.6 Development Environment & Tools
  
 | Tool                 | Purpose                                  |
 |----------------------|-------------------------------------------|
@@ -94,7 +94,7 @@ AutoFlow Trade Simulator is a virtual trading and investment platform with gamif
  
 ---
  
-# 3.2.2.7 Security & Compliance Technology Requirements
+## 3.2.2.7 Security & Compliance Technology Requirements
  
 - **Encryption Standards:** TLS 1.2+ (HTTPS in transit)
 - **Authentication/Authorization:** JWT (Bearer tokens), bcrypt password hashing
@@ -102,7 +102,7 @@ AutoFlow Trade Simulator is a virtual trading and investment platform with gamif
 - **Vulnerability Scanning Tools:** SonarQube
 ---
  
-# 3.2.2.8 Performance & Scalability Requirements
+## 3.2.2.8 Performance & Scalability Requirements
  
 | Requirement                    | Target                                                               |
 |--------------------------------|------------------------------------------------------------------------|
@@ -112,13 +112,13 @@ AutoFlow Trade Simulator is a virtual trading and investment platform with gamif
  
 ---
  
-# 3.2.2.9 Compatibility & Interoperability
+## 3.2.2.9 Compatibility & Interoperability
  
 - **Data Exchange Formats:** JSON (REST API)
 - **Interoperability Standards:** REST, OpenAPI 3.0
 ---
  
-# 3.2.2.10 Constraints & Assumptions
+## 3.2.2.10 Constraints & Assumptions
  
 - **Constraints:**
     - Must support real-time market data ingestion
