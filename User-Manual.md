@@ -10,8 +10,7 @@ The manual goes over how to:
 * Viewing and learning a trading strategy
 * Creating a trading account (Local/International)
 * Buy and selling stocks
-* _Greeks calculation_
-* Viewing historical data
+* Greeks calculations
 
 ## Features
 
@@ -20,7 +19,7 @@ The current version of the autoflow trading website (v 2.0) currently has:
 * Buying and selling
 * View portfolio
 * Creating a trading account (Local/International)
-* _Greeks calculation_
+* Greeks calculations
 * Learning a strategy
 * Historical data simulations
 * Stock market simulation
@@ -90,13 +89,13 @@ This is viewing all available trading strategies. There is a smaller navigation 
 
 #### Historical Events
 
-<img width="750" height="750" alt="Historical Simulation" src="https://github.com/user-attachments/assets/50849708-1274-4315-b096-43faa1857892" />
+<img width="750" height="750" alt="Historical events page" src="https://github.com/user-attachments/assets/4e4159e9-de10-446e-8163-ab9fe97272f2" />
 
-This is the historical events page. From here you can click on an available scenario to enter the relevant historical simulation.
+This is the historical events page. From here you can click on start simulation on any available scenario to enter the relevant historical simulation. 
 
 ##### Historical Simulation
 
-<img width="750" height="750" alt="Graph" src="https://github.com/user-attachments/assets/2c36d95f-bd23-4488-86e4-e09e43fd9fdf" />
+<img width="750" height="750" alt="Historical simulation" src="https://github.com/user-attachments/assets/ac3cde44-f09f-4107-98cc-cfea62e8b814" />
 
 This is the historical simulation. From here you can buy and sell stocks as the simulations data updates. Click on the relevant buy and sell buttons to buy and sell stock.
 
@@ -106,10 +105,34 @@ This is the historical simulation. From here you can buy and sell stocks as the 
 
 <img width="750" height="750" alt="Greeks" src="https://github.com/user-attachments/assets/c6d68e42-2d24-4f85-a04b-623979eebe96" />
 
-The Greeks page will explain how each respective Greek works.
+The Greeks page will explain how each respective Greek works. Click on any of the Greeks calculations will give you a small example of that calculation.
 
-### View historical data
+<img width="750" height="750" alt="Greeks example" src="https://github.com/user-attachments/assets/e2e01ba1-fd6c-4316-895e-49b37d092e0e" />
 
 ## Troubleshooting
 
+If you encounter any errors or bugs while using the autoflow website please contact us at capstonedevteam@gmail.com. In your email please include screen shots and steps to reproduce the bug or error so that we may fix the issue in a timely manner. 
+
 ## FAQ
+
+In this section we will answer some frequently asked questions.
+
+Q: Does Autoflow use real money?
+
+A: No Autoflow does not use any form of real money for any of the trades executed on the website.
+
+Q: Can I add my own historical data for simulations?
+
+A: No Autoflow does not allow you upload any data for simulations
+
+Q: Is creating an Autoflow account free?
+
+A: Yes an Autoflow account is free to create
+
+Q: Are certain simulations and data paywalled?
+
+A: None of the simulations or data are paywalled as soon as you make your free account you browse everything available on the website.
+
+Q: Can I have multiple accounts on 1 email?
+
+A: No you cannot have multiple accounts on 1 email address. Each email address can only have 1 autoflow account associated with it
