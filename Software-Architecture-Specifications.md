@@ -435,7 +435,6 @@ environments, detailing communication paths, network boundaries, protocols, and 
 
 ### Deployment Diagram
 
-```xml
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="100%" height="100%">
     <defs>
@@ -544,7 +543,6 @@ environments, detailing communication paths, network boundaries, protocols, and 
     <text x="820" y="190" class="text-label">HTTPS (443)</text>
 
 </svg>
-```
 
 ---
 
@@ -611,8 +609,6 @@ Blue/Green) and worker deployments (handled natively via `ubuntu-24.04-arm` runn
 ---
 
 ## CI/CD Pipeline Diagram
-
-```xml
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" width="100%" height="100%">
     <defs>
@@ -694,4 +690,3 @@ Blue/Green) and worker deployments (handled natively via `ubuntu-24.04-arm` runn
     <path d="M 710 385 L 710 440" class="line" marker-end="url(#arrow)"/>
 
 </svg>
-```
