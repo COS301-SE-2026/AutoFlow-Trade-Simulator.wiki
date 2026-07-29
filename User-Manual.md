@@ -22,11 +22,11 @@ Autoflow is a simulated trading platform designed to give real world experience 
 
 Version 2.0 of the Autoflow platform includes:
 
-* Simulated Trading: Buy and sell stocks in a risk-free enviroment.
-* Account Management: Create and manage multiple local or international trading accounts.
-* Portfolio Tracking: View your open positions, balances, and overall performance.
-* Educational materials: Learn trading strategies.
-* Greeks Calculations: Analyze risk with automated Greeks calculations. 
+* **Simulated Trading:** Buy and sell stocks in a risk-free enviroment.
+* **Account Management:** Create and manage multiple local or international trading accounts.
+* **Portfolio Tracking:** View your open positions, balances, and overall performance.
+* **Educational materials:** Learn trading strategies.
+* **Greeks Calculations:** Analyze risk with automated Greeks calculations. 
 
 ## Getting started
 
@@ -72,64 +72,90 @@ Autoflow uses a persistent top navigation bar that will always be visible no mat
 
 The primary navigation options are:
 
-* Dashboard: Overview of top-performing stocks and your watched items.
-* Portfolio: Check your active trades and balances.
-* Markets: Explore available stocks and currencies. 
-* Leaderboard: See top traders on the platform
-* AI Assistant: Get automated assistance and insights
-* Learning: Access strategies, tutorials, and historical simulations
-
-To swap between the relevant pages click the correct label to swap to the page.
+* **Dashboard:** Overview of top-performing stocks and your watched items.
+* **Portfolio:** Check your active trades and balances.
+* **Markets:** Explore available stocks and currencies. 
+* **Leaderboard:** See top traders on the platform
+* **AI Assistant:** Get automated assistance and insights
+* **Learning:** Access strategies, tutorials, and historical simulations
 
 ## Features Walkthrough
 
-This section will go through the main features of the Autoflow website. Each feature will be accompanied by a picture and a short description to help familiarize you with how to use the basic features of the app. 
+This section will go through the main features of the Autoflow trading platform. Each feature will be accompanied by a picture and a short description to help familiarize you with how to use the basic features of the app. 
 
 ### Homepage/Dashboard
 
-<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
-<img width="900" height="750" alt="Dashboard" src="https://github.com/user-attachments/assets/887d38f0-0271-42b0-a95e-8e4f9048a4bc" />
-<p> <i> Figure 5. The Dashboard </i> </p>
+<div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+  <img width="900" height="750" alt="Dashboard" src="https://github.com/user-attachments/assets/887d38f0-0271-42b0-a95e-8e4f9048a4bc" />
+  <p> <i> Figure 5. The Dashboard </i> </p>
 </div>
 
 The dashboard is the first page you are greeted with upon logging into the website or making a new account. This will show you the top stocks for today and what stocks you are currently tracking. 
 
 ### Creating a trading account (Local/International)
 
+<div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
  <img width="750" height="750" alt="make new trading account" src="https://github.com/user-attachments/assets/65a931e3-9027-41ef-9e07-6ea0c88e325d" width="48%"/>
+<p> <i> Figure 6. New Trading account pop up </i> </p>
  <img width="750" height="750" alt="new_acc2" src="https://github.com/user-attachments/assets/53d62262-2cdf-4845-9d7a-4cb989da293b" width="48%"/>
+<p> <i> Figure 7. Trading account currency selection </i> </p>
+</div>
 
-To make a new trading account click the add account button in the top right of the screen right next to the Log out button. Upon clicking the add account button a pop up will appear prompting you to select a currency from a drop down menu and a to enter an initial balance for the account in the field below.
+The first step to start trading is that you need to create a trading account with a specific currency and seed capital:
+
+1. Click on the **Add Account** button located in the top-right corner of the screen (right next to the **Log Out** button).
+2. Select your preferred currency from the dropdown menu.
+3. Enter your desired seed capital.
 
 #### Trading (Buying/Selling)
 
 ### View and learn a trading strategy
 
-<img width="750" height="750" alt="Stratagies" src="https://github.com/user-attachments/assets/19615b7e-8f6b-4420-82a4-3f12718a329e" />
+<div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+  <img width="750" height="750" alt="strategies page" src="https://github.com/user-attachments/assets/a5017282-15d6-460f-8e83-1166942e9316" />
+  <p> <i> Figure 8. Strategies page (strategy select page) </i> </p>
+</div>
 
-This is viewing all available trading strategies. There is a smaller navigation bar on top that will be used to navigate through 3 different sub pages related to learning. Clicking on the appropriate label will take you to the respective page. 
+Navigate to the **Learning** section to browse available trading strategies. A secondary sub-navigation bar at the top of the page helps you toggle seamlessly between different learning sub-pages. 
+
+* **Strategies:** You can view all available strategies from here.
+* **Options Greeks:** Here you can view what each Greeks calculation does and view an example on how to do the calculation.
+* **Historical Events:** Here you can access all available historical event simulations.
 
 #### Historical Events
 
-<img width="750" height="750" alt="Historical events page" src="https://github.com/user-attachments/assets/4e4159e9-de10-446e-8163-ab9fe97272f2" />
+<div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+  <img width="750" height="750" alt="Historical events page" src="https://github.com/user-attachments/assets/4e4159e9-de10-446e-8163-ab9fe97272f2" />
+  <p> <i> Figure 9. Historical events sub-page </i> </p>
+</div>
 
-This is the historical events page. From here you can click on start simulation on any available scenario to enter the relevant historical simulation. 
+You can test your strategies against real historical data scenarios:
+
+* Go to the **Historical Events** page and click **Start Simulation** on any available scenario. 
 
 ##### Historical Simulation
 
-<img width="750" height="750" alt="Historical simulation" src="https://github.com/user-attachments/assets/ac3cde44-f09f-4107-98cc-cfea62e8b814" />
+<div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+  <img width="750" height="750" alt="Historical simulation" src="https://github.com/user-attachments/assets/ac3cde44-f09f-4107-98cc-cfea62e8b814" />
+  <p> <i> Figure 10. Historical Simulation interface </i> </p>
+</div>
 
-This is the historical simulation. From here you can buy and sell stocks as the simulations data updates. Click on the relevant buy and sell buttons to buy and sell stock.
+This is the historical simulation. In this interface you can buy and sell stocks in real time, the historical data updates automatically.
 
 ### Greeks
 
 
+<div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+  <img width="750" height="750" alt="Greeks" src="https://github.com/user-attachments/assets/c6d68e42-2d24-4f85-a04b-623979eebe96" />
+  <p> <i> Figure 11. Greeks viewing page </i> </p>
+</div>
 
-<img width="750" height="750" alt="Greeks" src="https://github.com/user-attachments/assets/c6d68e42-2d24-4f85-a04b-623979eebe96" />
+The Greeks page will explain how each respective Greek works. Click on any specific Greek to view its formula explanation and practical calculation examples.
 
-The Greeks page will explain how each respective Greek works. Click on any of the Greeks calculations will give you a small example of that calculation.
-
-<img width="750" height="750" alt="Greeks example" src="https://github.com/user-attachments/assets/e2e01ba1-fd6c-4316-895e-49b37d092e0e" />
+<div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+  <img width="750" height="750" alt="Greeks example" src="https://github.com/user-attachments/assets/e2e01ba1-fd6c-4316-895e-49b37d092e0e" />
+  <p> <i> Figure 12. Greek explanation sub menu </i> </p>
+</div>
 
 ## Troubleshooting
 
@@ -139,22 +165,22 @@ If you encounter any errors or bugs while using the autoflow website please cont
 
 In this section we will answer some frequently asked questions.
 
-Q: Does Autoflow use real money?
+* **Q: Does Autoflow use real money?**
 
-A: No Autoflow does not use any form of real money for any of the trades executed on the website.
+  * **A:** No Autoflow does not use any form of real money for any of the trades executed on the website.
 
-Q: Can I add my own historical data for simulations?
+* **Q: Can I add my own historical data for simulations?**
 
-A: No Autoflow does not allow you upload any data for simulations
+  * **A:** No Autoflow does not allow you upload any data for simulations
 
-Q: Is creating an Autoflow account free?
+* **Q: Is creating an Autoflow account free?**
 
-A: Yes an Autoflow account is free to create
+  * **A:** Yes an Autoflow account is free to create
 
-Q: Are certain simulations and data paywalled?
+* **Q: Are certain simulations and data paywalled?**
 
-A: None of the simulations or data are paywalled as soon as you make your free account you browse everything available on the website.
+  * **A:** None of the simulations or data are paywalled as soon as you make your free account you browse everything available on the website.
 
-Q: Can I have multiple accounts on 1 email?
+* **Q: Can I have multiple accounts on 1 email?**
 
-A: No you cannot have multiple accounts on 1 email address. Each email address can only have 1 autoflow account associated with it
+  * **A:** No you cannot have multiple accounts on 1 email address. Each email address can only have 1 autoflow account associated with it
