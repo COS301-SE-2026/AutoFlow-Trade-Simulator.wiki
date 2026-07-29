@@ -47,10 +47,10 @@ Please go to the Autoflow website at [enter URL here] to view the splash page.
   <p> <i> Figure 2. Sign up page </i> </p>
 </div>
 
-To Register a new account you will need to provide.
-* You Full Name
-* Your Email Address
-* A Password (Must be at least 8 characters long)
+To Register a new account you will need to provide:
+* You Full Name.
+* Your Email Address.
+* A Password (Must be at least 8 characters long).
 
 ### Signing In
 
@@ -75,9 +75,9 @@ The primary navigation options are:
 * **Dashboard:** Overview of top-performing stocks and your watched items.
 * **Portfolio:** Check your active trades and balances.
 * **Markets:** Explore available stocks and currencies. 
-* **Leaderboard:** See top traders on the platform
-* **AI Assistant:** Get automated assistance and insights
-* **Learning:** Access strategies, tutorials, and historical simulations
+* **Leaderboard:** See top traders on the platform.
+* **AI Assistant:** Get automated assistance and insights.
+* **Learning:** Access strategies, tutorials, and historical simulations.
 
 ## Features Walkthrough
 
@@ -171,16 +171,16 @@ In this section we will answer some frequently asked questions.
 
 * **Q: Can I add my own historical data for simulations?**
 
-  * **A:** No Autoflow does not allow you upload any data for simulations
+  * **A:** No Autoflow does not allow you upload any data for simulations.
 
 * **Q: Is creating an Autoflow account free?**
 
-  * **A:** Yes an Autoflow account is free to create
+  * **A:** Yes an Autoflow account is free to create.
 
 * **Q: Are certain simulations and data paywalled?**
 
-  * **A:** None of the simulations or data are paywalled as soon as you make your free account you browse everything available on the website.
+  * **A:** None of the simulations or data are paywalled as soon as you make your free account you can browse everything available on the website.
 
 * **Q: Can I have multiple accounts on 1 email?**
 
-  * **A:** No you cannot have multiple accounts on 1 email address. Each email address can only have 1 autoflow account associated with it
+  * **A:** No you cannot have multiple accounts on 1 email address. Each email address can only have 1 autoflow account associated with it.
