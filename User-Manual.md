@@ -32,37 +32,52 @@ Version 2.0 of the Autoflow platform includes:
 
 ### Navigate to the autoflow website
 
-Please go to the Autoflow website at [enter URL here] and you will be greeted with the splash page. From the splash page click either then Start Learning button or the Create your free account button to make an Autoflow account to start your learning journey. If you already have an account please click the sign in button and proceed to enter you credentials.
+Please go to the Autoflow website at [enter URL here] to view the splash page.
+ * Click **Start Learning** or **Create your free account** to register.
+ * If you already have an account, click **Sign in**.
 
-<img width="750" height="750" alt="Splash Page" src="https://github.com/user-attachments/assets/4383d166-aa4d-4abd-beed-ee959fba5907" />
-
+<div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+  <img width="750" height="750" alt="Splash Page" src="https://github.com/user-attachments/assets/4383d166-aa4d-4abd-beed-ee959fba5907" />
+  <p> <i> Figure 1. Autoflow Splash Page</i> </p>
+</div>
 
 ### Create an account
+<div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+  <img width="750" height="750" alt="Sign Up" src="https://github.com/user-attachments/assets/9a8c709b-2550-41dc-a026-8ae11c02d351" />
+  <p> <i> Figure 2. Sign up page </i> </p>
+</div>
 
-<img width="750" height="750" alt="Sign Up" src="https://github.com/user-attachments/assets/9a8c709b-2550-41dc-a026-8ae11c02d351" />
-
-On this page you will be prompted to enter your full name, email and a password. Your password must be 8 characters long. You can only register 1 account per email.
+To Register a new account you will need to provide.
+* You Full Name
+* Your Email Address
+* A Password (Must be at least 8 characters long)
 
 ### Signing In
 
-<img width="750" height="750" alt="Log In" src="https://github.com/user-attachments/assets/d1623a8e-489f-4b0c-84ca-1d33670167b4" />
+<div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+  <img width="750" height="750" alt="Log In" src="https://github.com/user-attachments/assets/d1623a8e-489f-4b0c-84ca-1d33670167b4" />
+  <p> <i> Figure 3. Log in page </i> </p>
+</div>
 
-Please enter your email and password in the relevant fields and click sign in to resume you learning journey
+Please enter your email and password in the relevant fields and click sign in to resume you learning journey.
 
 ### General navigation
 
-Autoflow uses a top navigation bar to help users navigates around various parts of the system. The navigation bar will always stay at the top so users can quickly and easily swap between pages
+Autoflow uses a persistent top navigation bar that will always be visible no matter where you are on the website, enabling you to instantly switch between various different pages.
 
-<img width="1515" height="57" alt="top navigation bar" src="https://github.com/user-attachments/assets/9e8444af-cb7d-4873-ad07-5d12f313d18d" />
+<div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+  <img width="1515" height="57" alt="top navigation bar" src="https://github.com/user-attachments/assets/9e8444af-cb7d-4873-ad07-5d12f313d18d" />
+  <p> <i> Figure 4. Navigation bar </i> </p>
+</div>
 
 The primary navigation options are:
 
-* Dashboard
-* Portfolio
-* Markets
-* Leaderboard
-* AI Assistant
-* Learning
+* Dashboard: Overview of top-performing stocks and your watched items.
+* Portfolio: Check your active trades and balances.
+* Markets: Explore available stocks and currencies. 
+* Leaderboard: See top traders on the platform
+* AI Assistant: Get automated assistance and insights
+* Learning: Access strategies, tutorials, and historical simulations
 
 To swap between the relevant pages click the correct label to swap to the page.
 
@@ -72,7 +87,10 @@ This section will go through the main features of the Autoflow website. Each fea
 
 ### Homepage/Dashboard
 
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
 <img width="900" height="750" alt="Dashboard" src="https://github.com/user-attachments/assets/887d38f0-0271-42b0-a95e-8e4f9048a4bc" />
+<p> <i> Figure 5. The Dashboard </i> </p>
+</div>
 
 The dashboard is the first page you are greeted with upon logging into the website or making a new account. This will show you the top stocks for today and what stocks you are currently tracking. 
 
