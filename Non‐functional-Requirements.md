@@ -63,10 +63,31 @@ We are aware that Amazon offers RDS (Amazon's managed database service), but due
 
 We are aware that relying entirely on code coverage metrics does not guarantee the complete absence of bugs. However, high unit and integration coverage serves as our primary defense against regressions, ensuring that future features or refactors don't break existing core app logic.    
 
-# Security
-* **Data at Rest Encryption:** All sensitive fields (such as user passwords and confidential account details) are hashed/encrypted at rest using bycrypt before persistence.
+# QR4: Security
 
-* **Request Authorization and Identity:** The API enforces authentication mechanisms (JWT tokens) to validate account authenticity and authorize incoming client requests prior to executions
+<div align="center">
+
+|  | Requirement | Target |
+| :--- | :---: | :---: |
+| QR 4.1 | All endpoints except register and login and health require a valid token  | 100% |
+| QR 4.2 | Missing or invalid tokens  | HTTP 401 |
+| QR 4.3 | Passwords are hashed before storage  | Bcrypt |
+| QR 4.4 | Encryption of infrastructure critical secrets  | AES encryption |
+
+</div>
+
+### How our architecture supports this.
+
+**Centralized Token Authentication Middleware:** The API enforces JWT-based authentication at the routing layer. Every incoming HTTP request passes through dependency injection middleware that intercepts the request headers and validates the JWT signature and expiration. If a request lacks a valid token and targets any endpoint (other than /register, /login or /health), the middleware immediately aborts execution and returns an HTTP 401 Unauthorized status before the request hits business logic.
+
+**Data-at-Rest Protection and Password Hashing:** User credentials and sensitive records are strictly protected prior to persistence. Passwords are never stored in plaintext; instead, they are hashed using Bcrypt before reaching the database layer. This ensures that even in the event of an unauthorized database dump, password hashes cannot be reverse-engineered.
+
+**Infrastructure Secrets & Cryptographic Management:** Critical operational variables are encrypted using AES encryption. System secrets are injected at runtime via isolated environment configurations rather than hardcoded in source control, preventing secret leakage across development environments.
+
+### Noted and addressed.
+
+We are aware that relying solely on endpoint-level authorization does not protect against all network-level vectors of attack. Consequently, token-based request validation is used to authenticate a request. Furthermore, JWT tokens are designed with short expiration windows to mitigate risks associated with token theft or replay attacks without introducing unnecessary database authentication overhead.
+
 
 # Usability
 
