@@ -10,7 +10,48 @@
 {introduction}
 
 # 3.2.1 Architectural Requirements
+---
+## Contents
 
+- [3.2.1.1 Overview](#3211-overview)
+- [3.2.1.2 Architectural Patterns](#3212-architectural-patterns)
+  - [AP1: Layered (N-Tier) Architecture](#ap1-layered-n-tier-architecture)
+  - [AP2: Client-Server](#ap2-client-server)
+  - [AP3: Modular Monolith with a Detached Ingestion Service](#ap3-modular-monolith-with-a-detached-ingestion-service)
+  - [AP4: Pipe-and-Filter (Pipeline)](#ap4-pipe-and-filter-pipeline)
+  - [AP5: Event-Driven (Broadcast Publish/Subscribe)](#ap5-event-driven-broadcast-publishsubscribe)
+  - [AP6: Producer-Consumer with Prioritised Lanes](#ap6-producer-consumer-with-prioritised-lanes)
+  - [AP7: Read Model Separation (CQRS-lite)](#ap7-read-model-separation-cqrs-lite)
+  - [AP8: Blue-Green Deployment Topology](#ap8-blue-green-deployment-topology)
+- [3.2.1.3 Design Patterns](#3213-design-patterns)
+  - [DP1: Template Method](#dp1-template-method)
+  - [DP2: Adapter](#dp2-adapter)
+  - [DP3: Dependency Injection](#dp3-dependency-injection)
+  - [DP4: Data Transfer Object](#dp4-data-transfer-object)
+  - [DP5: Service Layer](#dp5-service-layer)
+  - [DP6: Singleton](#dp6-singleton)
+  - [DP7: Object Pool](#dp7-object-pool)
+  - [DP8: Cache-Aside (Lazy Load)](#dp8-cache-aside-lazy-load)
+  - [DP9: Circular Buffer / Round-Robin](#dp9-circular-buffer--round-robin)
+  - [DP10: Observer](#dp10-observer)
+  - [DP11: Facade](#dp11-facade)
+  - [DP12: Provider / Context](#dp12-provider--context)
+- [3.2.1.4 Constraints](#3214-constraints)
+  - [C1: Technical Constraints](#c1-technical-constraints)
+  - [C2: Business and Budgetary Constraints](#c2-business-and-budgetary-constraints)
+  - [C3: Organisational and Process Constraints](#c3-organisational-and-process-constraints)
+  - [C4: Legal and Licensing Constraints](#c4-legal-and-licensing-constraints)
+- [3.2.1.5 Architectural Diagram](#3215-architectural-diagram)
+  - [3.2.1.5.1 System Architecture](#32151-system-architecture)
+  - [3.2.1.5.2 Ingestion Pipeline Detail](#32152-ingestion-pipeline-detail)
+  - [3.2.1.5.3 Role-to-Technology Mapping](#32153-role-to-technology-mapping)
+- [3.2.1.6 Mapping Quality Requirements to Architectural Decisions](#3216-mapping-quality-requirements-to-architectural-decisions)
+  - [QR1: Scalability](#qr1-scalability)
+  - [QR2: Performance](#qr2-performance)
+  - [QR3: Maintainability](#qr3-maintainability)
+  - [QR4: Security](#qr4-security)
+  - [QR5: Usability](#qr5-usability)
+- [3.2.1.7 Summary of Open Architectural Items](#3217-summary-of-open-architectural-items)
 ---
 
 ## 3.2.1.1 Overview
