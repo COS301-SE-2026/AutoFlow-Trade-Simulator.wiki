@@ -311,3 +311,11 @@ This document provides a detailed layout and behavioral specification for the **
 The diagrams and sequence summaries below outline user navigation paths across the AutoFlow application.
 
 ### 2.1 Authentication & Onboarding Flow
+
+<img width="5030" height="4125" alt="Auth navigation flow" src="https://github.com/user-attachments/assets/4f69045b-8725-449c-b3c2-f710077f0030" />
+
+1. **Entry:** Visitors arrive at the **Splash Page**. Clicking "Log In" leads to the **Login Page**; clicking "Get Started" leads to the **Registration Page**.
+2. **Registration:** Users complete form validation. Upon successful registration, they receive a confirmation toast and are routed to the **Dashboard Page**.
+3. **Authentication:** Entering valid credentials authenticates the session and routes the user directly to the **Portfolio Dashboard**.
+
+---
