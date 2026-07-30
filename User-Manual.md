@@ -32,7 +32,7 @@ Version 2.0 of the Autoflow platform includes:
 
 ### Navigate to the autoflow website
 
-Please go to the Autoflow website at [enter URL here] to view the splash page.
+Please go to the Autoflow website at https://auto-flow-trade-simulator.vercel.app to view the splash page.
  * Click **Start Learning** or **Create your free account** to register.
  * If you already have an account, click **Sign in**.
 
