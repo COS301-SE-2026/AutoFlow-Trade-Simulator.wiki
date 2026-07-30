@@ -89,8 +89,25 @@ We are aware that relying entirely on code coverage metrics does not guarantee t
 We are aware that relying solely on endpoint-level authorization does not protect against all network-level vectors of attack. Consequently, token-based request validation is used to authenticate a request. Furthermore, JWT tokens are designed with short expiration windows to mitigate risks associated with token theft or replay attacks without introducing unnecessary database authentication overhead.
 
 
-# Usability
+# QR5: Usability
 
-* **Onboarding and navigation:**  The interface presents an intuitive dashboard layout allowing first-time users to navigate to their virtual/simulated portfolios and execute simulated trades with system guidance.
+<div align="center">
 
-* **User Satisfaction Target:** The platform should have a minimum average System Usability Scale or feedback rating equivalent to 70% during user acceptance testing.
+|  | Requirement | Target |
+| :--- | :---: | :---: |
+| QR 5.1 | Intuitive onboarding and stream-lined dashboard navigation  | Seamless virtual portfolio setup & trade execution |
+| QR 2.2 | Minimum System Usability Scale (SUS) score during UAT  | 70% or higher |
+
+</div>
+
+### How our architecture supports this.
+
+**Component-Based Modular Dashboard Architecture:** The frontend is structured around modular, re-usable component hierarchies (built with Next.js/React). Important user journeys—such as viewing active portfolio holdings, tracking real-time stock prices, and executing buy/sell trades—are consolidated onto a central, single-page dashboard layout. This minimizes navigational depth and reduces cognitive load for first-time users.
+
+**Guided Workflows and Contextual Feedback:** Simulated trading flows incorporate client-side validation and guided interface feedback (such as modal confirmation screens, real-time input error checks, and execution status toasts). This prevents accidental order submissions and provides clear, immediate system responses during simulated market operations.
+
+**Standardized UI Systems for Accessibility and Usability:** To maintain a low barrier to entry, the UI utilizes standardized color contrast ratios, clear typographical hierarchies, and responsive layout primitives. This ensures consistent rendering across various device viewports while meeting WCAG 2.2 AA accessibility baselines.
+
+### Noted and addressed.
+
+We are aware that intuitive UI design alone does not guarantee high user satisfaction without empirical validation. Consequently, user interface iterations are evaluated using standardized System Usability Scale (SUS) surveys during User Acceptance Testing (UAT) sessions. Feedback from these tests directly informs UI refinement, ensuring the platform consistently meets or exceeds the target 70% usability benchmark prior to final release.
