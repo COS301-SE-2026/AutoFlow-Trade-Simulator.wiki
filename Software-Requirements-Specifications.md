@@ -339,6 +339,6 @@ ConcreteClass | AccountsService
 Client | AuthController, AccountsController
 
 ***
-[Brand Style Guide](https://github.com/COS301-SE-2026/AutoFlow-Trade-Simulator/wiki/Brand-Style-Guide)
+## [Brand Style Guide](https://github.com/COS301-SE-2026/AutoFlow-Trade-Simulator/wiki/Brand-Style-Guide)
 
- A higher fidelity pdf version available here:
+#### A higher fidelity pdf version available here:
