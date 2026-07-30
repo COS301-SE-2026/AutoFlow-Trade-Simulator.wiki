@@ -1,5 +1,6 @@
 ## Index
 
+- [3.2.1 Architectural Requirements](#321-architectural-requirements)
 - [3.2.2 Technology Requirements](#322-technology-requirements)
 - [3.2.3 Deployment](#323-deployment)
 - [3.2.4 API Contracts](#324-api-contracts)
@@ -8,7 +9,586 @@
 
 {introduction}
 
-{architectural requirements}
+# 3.2.1 Architectural Requirements
+
+---
+
+## 3.2.1.1 Overview
+
+AutoFlow Trade Simulator is a risk-free trading simulator that runs on real market data. The
+system carries two workloads with very different shapes:
+
+1. **An interactive, request-driven workload.** Users log in, browse assets, place virtual
+   trades, inspect their portfolio and work through learning content. This traffic is bursty,
+   latency-sensitive and mostly reads.
+2. **A continuous, autonomous ingestion workload.** Market data has to be harvested from eight
+   third-party providers around the clock, normalised into one canonical shape and written to
+   storage at a sustained rate, whether or not anyone is using the site.
+
+The main architectural decision in this system is to separate those two workloads into
+processes that are deployed and scaled on their own and share nothing but the data store. Most
+of what follows is a consequence of that choice. The rest is shaped by one hard external limit:
+the project runs on free and low-cost market data API tiers with strict rate caps, and on a
+student-scale cloud budget.
+
+---
+
+## 3.2.1.2 Architectural Patterns
+
+| # | Pattern | Applied to | Purpose |
+|---|---------|------------|---------|
+| AP1 | Layered (N-Tier) Architecture | Application service | Separation of concerns and testability |
+| AP2 | Client-Server | Client to application service | Decoupled deployment and stateless scaling |
+| AP3 | Modular Monolith with a Detached Ingestion Service | System topology | Isolate the two workloads without microservice overhead |
+| AP4 | Pipe-and-Filter (Pipeline) | Ingestion service | Composable, per-stage-testable data transformation |
+| AP5 | Event-Driven (Broadcast Publish/Subscribe) | Market clock to provider workers | One authoritative source of "is the market open" |
+| AP6 | Producer-Consumer with Prioritised Lanes | Ingestion to data store | Bound write concurrency and prioritise fresh data |
+| AP7 | Read Model Separation (CQRS-lite) | Data store | Serve chart reads without scanning the raw write path |
+| AP8 | Blue-Green Deployment Topology | Runtime infrastructure | Zero-downtime release with a fast rollback path |
+
+### AP1: Layered (N-Tier) Architecture
+
+The application service is organised into four layers, and a call may only travel downwards.
+
+| Layer | Responsibility | Realised in |
+|-------|----------------|-------------|
+| Presentation | Rendering, client-side routing, user interaction | `frontend/app`, `frontend/components` |
+| Controller (API) | Routing, HTTP status semantics, authentication guards, request/response contracts | `backend/app/epics/<epic>/<Epic>Controller.py` |
+| Service | Business rules, validation, orchestration, transaction boundaries | `backend/app/epics/<epic>/<Epic>Service.py` |
+| Data Access / Domain | Entity definitions, schema, session management | `backend/app/models/`, `backend/app/database.py` |
+
+Inside the backend the layering is also partitioned vertically by epic: `auth`, `accounts`,
+`portfolio`, `market_data`, `greeks`, `simulation`, `Datapoints`, `real_time_data`, `ui` and
+`core`. Each epic is a self-contained Controller / Service / DTO triple. That gives the team a
+clean unit of ownership, since a member can take an epic end to end without colliding with
+anyone else's work. For five people working in parallel branches this was a practical
+necessity rather than a stylistic preference.
+
+The alternative was to put query logic straight into the route handlers. We rejected it because
+business rules would then be untestable without standing up HTTP, and a rule such as "this
+account belongs to this user" could not be reused across endpoints.
+
+### AP2: Client-Server
+
+The client is a browser-based single-page application. It talks to the application service over
+HTTPS using a JSON REST contract and nothing else. There is no server-side session: the client
+presents a signed bearer token on every protected call, and the server works out who the caller
+is from that token alone.
+
+Statelessness is what lets the application service sit behind a reverse proxy and be swapped
+out during a blue-green cutover without dropping anyone's session. It also lets the client and
+the server be hosted by two different providers and released on separate cadences.
+
+### AP3: Modular Monolith with a Detached Ingestion Service
+
+This is not a microservice architecture, and it would be wrong to describe it as one. There are
+two deployable units.
+
+- **The application service** is a modular monolith. Every epic shares one process, one
+  connection pool and one deployment artefact. The epics are modular in source and co-located
+  at runtime.
+- **The market data ingestion service** is a separate service with its own directory, container
+  image, dependency set, test suite and release pipeline. It shares nothing with the
+  application service except the database.
+
+The two workloads have operational profiles that do not fit together. Ingestion is a long-lived
+process running eight concurrent polling loops on fixed timers. It should not be restarted
+every time a user-facing bug fix ships, and if it falls over the API must stay up. Splitting
+the application itself into microservices would have gone the other way and cost us network
+hops, distributed transactions and per-service deployment overhead, all paid for by a
+five-person team with a twelve-week schedule and nobody on operations, in return for scaling
+flexibility we do not currently need. Two units is the smallest split that keeps the
+incompatible workloads apart.
+
+### AP4: Pipe-and-Filter (Pipeline)
+
+Ingestion is written as a linear pipeline. Each stage has one responsibility and a defined
+input and output shape:
+
+```
+acquire → transform → validate → resolve identity → route to lane → batch → persist
+```
+
+Those stages map onto `make_request`, `transform_payload`, the per-adapter validators,
+`AssetCache.get_or_create_asset_id`, lane selection in `_route_to_db`,
+`IngestWorker._drain_lane` and `IngestWorker._flush`.
+
+Eight providers return eight incompatible payload shapes. Keeping "acquire" and "transform" as
+separate, replaceable filters means a provider can be swapped, disabled or added by writing two
+functions, and every filter can be unit-tested against a recorded payload with no network and
+no database involved. The ingestion test suite is layered along the same boundaries: validation
+helpers, adapter orchestration, ingest worker lanes, asset cache, market clock.
+
+### AP5: Event-Driven (Broadcast Publish/Subscribe)
+
+One market clock component checks exchange trading hours every second and publishes open/close
+state on a broadcast channel. Every provider worker subscribes to that channel and blocks on it
+when the market is shut, unless its configuration says it may run outside trading hours. Crypto
+providers may; equity providers may not.
+
+The obvious alternative is for each of the eight workers to decide for itself whether the
+market is open. That duplicates timezone and holiday logic eight times over and guarantees the
+workers will eventually disagree. Broadcasting from a single authority also makes a closed
+market free: subscribers are suspended instead of spinning, which conserves both the
+rate-limited API quota and the compute budget.
+
+### AP6: Producer-Consumer with Prioritised Lanes
+
+Provider workers never write to the database. They put normalised rows onto one of two bounded
+queues, a fast lane and a slow lane, and one consumer drains them and performs all the writes.
+The consumer always gives the fast lane right of way: it only touches the slow lane once the
+fast lane is empty, and it goes back to the fast lane straight after every fast flush. A lane
+flushes when either its volume trigger or its temporal trigger fires, whichever comes first.
+
+One structure solves three problems here. On write contention, a one-writer policy removes lock
+fights between eight concurrent producers on the same tables. On backpressure, bounded queues
+mean a slow database causes producers to block rather than memory to grow without limit. On
+freshness, real-time tick data is worthless once stale and daily bars are not, so lane priority
+puts that business distinction in the architecture instead of scattering it through
+conditionals.
+
+### AP7: Read Model Separation (CQRS-lite)
+
+The write path and the chart read path are split at the storage layer. Raw observations go into
+time-partitioned tables. Chart queries are served from a cascade of pre-computed rollup views
+at fixed intervals, 1d then 1w, 1m, 6m and 1y, each built from the level below it and refreshed
+on its own schedule.
+
+A one-year chart drawn over tick-resolution data would scan an impractical number of rows on
+every request. Precomputing the rollups turns an unbounded read into a bounded one. Cascading
+them, rather than building each level from raw, means the expensive aggregation happens once
+per level instead of once per interval. The views are declared with
+`materialized_only = false`, so a query that reaches past the last refresh still returns
+current data by falling through to the underlying table. Correctness holds between refreshes.
+
+### AP8: Blue-Green Deployment Topology
+
+The runtime host keeps two interchangeable slots for the application service behind a reverse
+proxy. A release starts the new version in the idle slot, runs schema migrations on the host,
+health-checks the new slot, and only then rewrites the proxy's upstream and reloads it. The old
+slot is torn down after the cutover succeeds. If the health check fails, the new container is
+removed and the proxy is never touched, so live traffic never notices.
+
+We treated deployment correctness as an architectural concern rather than something to sort out
+afterwards, because the system has to be demonstrably available at assessment time. Decoupling
+the traffic cutover from container startup is the specific decision that makes a failed deploy
+harmless.
+
+---
+
+## 3.2.1.3 Design Patterns
+
+| # | Pattern | Where it is realised | Problem it solves |
+|---|---------|----------------------|-------------------|
+| DP1 | Template Method | `BaseMarketDataAdapter` | Fixes the invariant harvest algorithm, varies the provider-specific steps |
+| DP2 | Adapter | Eight concrete provider adapters | Normalises eight foreign payload shapes to one canonical shape |
+| DP3 | Dependency Injection | Controller `Depends(...)` graph | Decouples layers, enables substitution under test |
+| DP4 | Data Transfer Object | `<Epic>DTOs.py` per epic | Decouples the wire contract from the persistence model |
+| DP5 | Service Layer | `<Epic>Service.py` per epic | Gives business rules a home outside HTTP handlers |
+| DP6 | Singleton | Settings, engine, task broker | One authoritative instance of expensive shared state |
+| DP7 | Object Pool | Connection pools, both services | Bounds and reuses expensive connections |
+| DP8 | Cache-Aside (Lazy Load) | `AssetCache` | Removes a per-row lookup from the hot ingest path |
+| DP9 | Circular Buffer / Round-Robin | `TickerRingBuffer` | Distributes a scarce request budget fairly across tickers |
+| DP10 | Observer | Market clock to workers | Decouples state change from the reaction to it |
+| DP11 | Facade | Frontend hook and API layer | Hides transport, auth and shape details from components |
+| DP12 | Provider / Context | `AuthContext` | Supplies identity to the component tree without prop drilling |
+
+### DP1: Template Method
+
+`BaseMarketDataAdapter.fetch_and_store()` sets out the fixed sequence every provider follows:
+pick the next asset class, dequeue a symbol batch, issue the request, branch on the HTTP status,
+then either route to the database or write to the raw lake. Two steps are abstract,
+`make_request()` and `transform_payload()`, and each concrete adapter supplies them.
+
+The error handling in that sequence is subtle. A `429` has to be read as a pacing signal rather
+than a failure, other non-`200` statuses have to raise, and any exception has to be logged
+without killing the worker's loop. Written per provider, that logic would exist in eight copies
+and would drift in eight directions. As a template method it exists once, and adding a provider
+becomes a two-function job.
+
+### DP2: Adapter
+
+Each provider class turns one vendor's response format into a list of canonical row
+dictionaries tagged with a destination table. Vendor quirks stay inside the adapter. One
+provider wants requests by its own internal identifier scheme instead of by ticker symbol.
+Another returns a bare JSON array where the rest return objects. A third has to be switched off
+outside market hours.
+
+This is the case the pattern exists for: incompatible interfaces that have to be consumed
+uniformly. Nothing downstream of the adapter layer knows or cares which provider a row came
+from.
+
+### DP3: Dependency Injection
+
+Controllers declare what they need instead of constructing it, namely a database session, a
+service built over that session, and the authenticated user. The framework resolves the graph
+per request.
+
+This is what makes the layers independently testable. A service can be exercised against a test
+session and an endpoint can be exercised with authentication overridden. It also keeps session
+lifetime managed in one place rather than hand-rolled in every handler.
+
+### DP4: Data Transfer Object
+
+Every epic defines its own request and response DTOs, separate from its persistence models.
+
+Returning persistence models straight out of an endpoint couples the public API to the database
+schema and leaks internal fields. We hit a defect of this kind during the sprint, where an
+internal asset identifier was exposed through a response, which is the concrete argument for
+keeping the two shapes apart.
+
+### DP5: Service Layer
+
+Business logic lives in per-epic service classes constructed over an injected session.
+Controllers stay thin and handle routing, guards and status codes only.
+
+This is a Service Layer and not a Repository. Services use the ORM session directly instead of
+going through an abstraction over persistence. That was a considered trade-off: a repository
+layer would add a fourth indirection to a system with no intention of changing database engine,
+and the ORM already supplies the portability a repository would buy.
+
+### DP6: Singleton
+
+Configuration is loaded once and memoised. The database engine and the task broker are
+module-level singletons.
+
+Settings parsing and engine construction are expensive, and they have to produce one consistent
+view across the process. Re-reading configuration per request would let two requests in the
+same process disagree about their own configuration.
+
+### DP7: Object Pool
+
+Both services keep bounded connection pools with configured size, overflow, liveness checking
+and periodic recycling.
+
+Connection setup dominates the cost of a short query, and an unbounded pool would let a traffic
+spike exhaust the database's connection limit. Recycling on a timer guards against a specific
+cloud failure mode as well, where long-lived connections hold a stale DNS entry after the
+database endpoint moves.
+
+### DP8: Cache-Aside (Lazy Load)
+
+Symbol-to-asset-identifier resolution is served from an in-memory cache, filled on a miss by a
+get-or-create against the database.
+
+Every ingested row needs this identifier. Without the cache the system would make one extra
+round trip per row at the highest-throughput point in the pipeline. Resolution is also lazy on
+purpose. Assets are created the first time they are seen rather than needing a pre-seeded
+catalogue, so a newly listed instrument arrives without anyone intervening.
+
+### DP9: Circular Buffer / Round-Robin
+
+`TickerRingBuffer` hands out symbol batches from a lock-protected rotating index, so successive
+requests move through the pool and wrap around.
+
+The request budget is fixed and much smaller than the ticker universe. Round-robin guarantees
+every ticker is refreshed on a bounded cycle, instead of a favoured subset being refreshed
+constantly while the rest go without. The lock matters too: parallel workers sharing a pool
+would otherwise be handed overlapping batches and spend quota on duplicates.
+
+### DP10: Observer
+
+Provider workers subscribe to the market clock's broadcast and suspend or resume when it
+changes state. AP5 covers the architectural rationale. At the pattern level the benefit is that
+the clock knows nothing about its subscribers, so workers can be added or removed without
+touching it.
+
+### DP11: Facade
+
+The frontend exposes domain-shaped hooks over a shared API client module: `usePortfolio`,
+`useHoldings`, `useTransactions`, `useStrategies`, `useRealTimeTicks` and others. Components
+consume the hook and never the transport.
+
+Token attachment, base URL resolution, error normalisation and response shaping are
+cross-cutting concerns that would otherwise be copied into every component. The facade also
+gave us a useful boundary during development. Components were built against mock-backed hooks
+and moved onto live endpoints by changing the hook alone, which let frontend and backend work
+carry on in parallel.
+
+### DP12: Provider / Context
+
+Authentication state reaches the component tree through a context provider.
+
+Identity is needed at arbitrary depth by unrelated subtrees. Threading it through props would
+couple every intermediate component to a concern it does not use.
+
+---
+
+## 3.2.1.4 Constraints
+
+### C1: Technical Constraints
+
+| ID | Constraint | Architectural consequence |
+|----|------------|---------------------------|
+| C1.1 | Third-party market data is only affordable on free and low-cost tiers, each with a distinct request-rate ceiling | Per-provider pacing (`seconds_per_request`) and batch limits live in configuration rather than in code; the round-robin ticker pool exists to spend a fixed budget fairly |
+| C1.2 | No single provider covers all required asset classes at an acceptable price | Multi-provider architecture with a uniform adapter contract; asset classes are enabled per provider in configuration |
+| C1.3 | Storing every observation at full resolution would exceed the storage budget | Time-partitioned storage with tuned chunk intervals; cascading pre-computed rollups; a compressed flat-file raw lake as the interim sink |
+| C1.4 | Exchange trading hours bound when equity data is meaningful | The market clock gates all equity polling; providers covering 24/7 markets are exempted in configuration |
+| C1.5 | Concurrent writers on time-series tables cause lock contention | A stated one-writer policy, with all producers funnelled through a single batching consumer |
+| C1.6 | The deployment host cannot be reached from the CI runner's network | Deployment was moved onto the host itself through a deployment agent and lifecycle scripts, instead of the CI runner driving the release remotely |
+| C1.7 | Schema migrations must not run concurrently with a blue-green cutover | Migrations run on the host before the new slot is health-checked; lock timeouts make a blocked migration fail fast rather than stall the release |
+| C1.8 | The target hardware is ARM-based | Container images are built for the matching architecture in CI rather than emulated at deploy time |
+
+### C2: Business and Budgetary Constraints
+
+| ID | Constraint | Architectural consequence |
+|----|------------|---------------------------|
+| C2.1 | Cloud spend is capped by a student-scale budget agreed with the client | Single-host blue-green instead of multi-node horizontal scaling; the ingestion service runs on ephemeral managed compute rather than a dedicated instance; connection retry uses backoff so a failing dependency does not burn credits |
+| C2.2 | The client requires a working, demonstrable system at fixed demo milestones | Deployment automation and health-checked cutover were built as architectural requirements, not left as post-development work |
+| C2.3 | The system must remain a simulator, with no real funds transacted | No payment integration, no brokerage integration, and no custody of financial instruments anywhere in the architecture |
+
+### C3: Organisational and Process Constraints
+
+| ID | Constraint | Architectural consequence |
+|----|------------|---------------------------|
+| C3.1 | Five developers working in parallel on a fixed academic timeline | Vertical decomposition by epic gives each member an independent unit of work; a modular monolith was chosen over microservices to avoid distributed-systems overhead the team cannot absorb |
+| C3.2 | All changes must pass automated linting, static analysis, type checking and tests before merge | Quality gates run in the pipeline rather than by convention, and the codebase has to stay analysable by those tools |
+| C3.3 | Backend and frontend test coverage are enforced in CI | Layer boundaries have to stay injectable and mockable, which limits how tightly components may couple |
+| C3.4 | Two hosting providers are used, one for the client application and one for the application service | The API contract is the only integration point, and cross-origin access has to be configured for the known origins plus the generated per-branch preview deployments |
+
+### C4: Legal and Licensing Constraints
+
+| ID | Constraint | Architectural consequence |
+|----|------------|---------------------------|
+| C4.1 | Market data provider terms restrict redistribution and commercial use of free-tier data | Data is used for simulation and display inside the platform only; there is no data export or resale surface |
+| C4.2 | Provider terms may change or turn out to be unusable on inspection | The adapter contract makes a provider replaceable on its own. This happened twice in practice: one provider was integrated and then dropped when its free tier proved to expire within a week, and another was re-scoped after a required endpoint turned out to be paid-tier only |
+| C4.3 | Personal information is subject to South African data protection law (POPIA) | Only the minimum identity data needed for authentication is collected, and credentials are stored as one-way hashes, never in recoverable form |
+| C4.4 | Infrastructure secrets must not be committed or embedded in artefacts | Secrets are resolved at deploy time from an encrypted parameter store into a restricted-permission environment file on the host, and no secret is baked into a container image |
+
+---
+
+## 3.2.1.5 Architectural Diagram
+
+The diagram below is technology-neutral. Components are named for the role they play rather
+than the product currently filling it. Section 3.2.1.5.3 maps each role to its implementation.
+
+### 3.2.1.5.1 System Architecture
+
+```mermaid
+flowchart TB
+    subgraph EXT["External Actors and Systems"]
+        USER["End User<br/><i>web browser</i>"]
+        MDP["Market Data Providers<br/><i>8 independent vendors</i>"]
+    end
+
+    subgraph PRES["Presentation Tier"]
+        SPA["Client Application<br/><i>single-page application</i>"]
+    end
+
+    subgraph EDGE["Edge Tier"]
+        PROXY["Reverse Proxy<br/><i>TLS termination, upstream routing</i>"]
+    end
+
+    subgraph APP["Application Tier: Interactive Workload"]
+        CTRL["Controller Layer<br/><i>routing, auth guards, contracts</i>"]
+        AUTH["Identity and Access Component<br/><i>token issue and verify</i>"]
+        SVC["Service Layer<br/><i>business rules, orchestration</i>"]
+        DAL["Data Access Layer<br/><i>entities, session, pooling</i>"]
+        TASK["Deferred Task Runner<br/><i>provisioned, not yet integrated</i>"]
+    end
+
+    subgraph ING["Ingestion Tier: Autonomous Workload"]
+        CLOCK["Market Clock<br/><i>trading-hours broadcaster</i>"]
+        POOLS["Symbol Rotation Pools<br/><i>fair round-robin allocation</i>"]
+        ADPT["Provider Adapters<br/><i>acquire and normalise</i>"]
+        LANES["Prioritised Write Lanes<br/><i>bounded fast and slow queues</i>"]
+        WRITER["Batch Writer<br/><i>single-writer, batched upserts</i>"]
+        LAKE[("Raw Archive<br/><i>compressed, append-only</i>")]
+    end
+
+    subgraph DATA["Data Tier"]
+        WDB[("Operational Store<br/><i>time-partitioned write path</i>")]
+        RDB[("Read Models<br/><i>pre-computed interval rollups</i>")]
+        CACHE[("Ephemeral Store<br/><i>task broker</i>")]
+    end
+
+    subgraph OPS["Delivery and Operations"]
+        CI["Build and Verification Pipeline<br/><i>lint, type-check, test, scan</i>"]
+        REG["Artefact Registry"]
+        DEPLOY["Deployment Controller<br/><i>health-checked slot cutover</i>"]
+        SEC["Secret Store<br/><i>encrypted parameters</i>"]
+        MON["Availability Monitor"]
+    end
+
+    USER -->|"interacts"| SPA
+    SPA -->|"REST over TLS,<br/>bearer token"| PROXY
+    PROXY --> CTRL
+    CTRL --> AUTH
+    CTRL --> SVC
+    SVC --> DAL
+    SVC -.->|"enqueue"| TASK
+    TASK <-.-> CACHE
+    DAL -->|"reads and writes"| WDB
+    DAL -->|"chart reads"| RDB
+
+    CLOCK -->|"open / close broadcast"| ADPT
+    POOLS -->|"symbol batch"| ADPT
+    MDP -->|"raw payloads"| ADPT
+    ADPT -->|"normalised rows"| LANES
+    ADPT -.->|"fallback sink"| LAKE
+    LANES --> WRITER
+    WRITER -->|"batched upserts"| WDB
+    WDB -->|"scheduled refresh"| RDB
+
+    CI --> REG
+    REG --> DEPLOY
+    DEPLOY -->|"provision"| APP
+    DEPLOY -->|"provision"| ING
+    SEC -.->|"inject at deploy"| DEPLOY
+    MON -.->|"probe"| PROXY
+
+    classDef ext fill:#414042,stroke:#262262,color:#fff
+    classDef tier fill:#1c75bc,stroke:#262262,color:#fff
+    classDef store fill:#00a79d,stroke:#262262,color:#fff
+    classDef ops fill:#6950a1,stroke:#262262,color:#fff
+    class USER,MDP ext
+    class SPA,PROXY,CTRL,AUTH,SVC,DAL,TASK,CLOCK,POOLS,ADPT,LANES,WRITER tier
+    class WDB,RDB,CACHE,LAKE store
+    class CI,REG,DEPLOY,SEC,MON ops
+```
+
+The two workloads from 3.2.1.1 appear here as the Application Tier and the Ingestion Tier. They
+meet at one place only, the Data Tier, which both read from and write to. Neither tier calls
+the other, and either can be redeployed on its own. Solid arrows are synchronous
+request/response calls or direct writes; dotted arrows are asynchronous or deployment-time
+relationships.
+
+### 3.2.1.5.2 Ingestion Pipeline Detail
+
+The Ingestion Tier is expanded below, since its internal staging is where the rate-limit and
+storage constraints C1.1 to C1.5 are dealt with.
+
+```mermaid
+flowchart LR
+    subgraph ACQ["Acquire"]
+        direction TB
+        CLK["Market Clock<br/>broadcast"]
+        RING["Rotation Pool<br/>round-robin batch"]
+        REQ["Paced Request<br/>per-provider budget"]
+    end
+
+    subgraph NORM["Normalise"]
+        direction TB
+        TRANS["Transform<br/>vendor shape to canonical row"]
+        VAL["Validate<br/>reject malformed rows"]
+        RESOLVE["Resolve Identity<br/>cache-aside lookup"]
+    end
+
+    subgraph STAGE["Stage"]
+        direction TB
+        FAST["Fast Lane<br/>bounded queue"]
+        SLOW["Slow Lane<br/>bounded queue"]
+    end
+
+    subgraph PERSIST["Persist"]
+        direction TB
+        DRAIN["Batch Drain<br/>volume OR time trigger"]
+        UPSERT["Single Writer<br/>idempotent upsert"]
+    end
+
+    CLK -->|"gate"| REQ
+    RING -->|"symbols"| REQ
+    REQ -->|"raw payload"| TRANS
+    TRANS --> VAL
+    VAL --> RESOLVE
+    RESOLVE -->|"latency-critical"| FAST
+    RESOLVE -->|"latency-tolerant"| SLOW
+    FAST -->|"right of way"| DRAIN
+    SLOW -->|"only when fast is empty"| DRAIN
+    DRAIN --> UPSERT
+    UPSERT --> STORE[("Operational Store")]
+    STORE -->|"cascading refresh"| ROLL[("Interval Rollups")]
+
+    classDef stage fill:#1c75bc,stroke:#262262,color:#fff
+    classDef store fill:#00a79d,stroke:#262262,color:#fff
+    class CLK,RING,REQ,TRANS,VAL,RESOLVE,FAST,SLOW,DRAIN,UPSERT stage
+    class STORE,ROLL store
+```
+
+### 3.2.1.5.3 Role-to-Technology Mapping
+
+The diagrams stay technology-neutral so they remain valid if an implementation choice changes.
+The current bindings are:
+
+| Architectural role | Current implementation |
+|--------------------|------------------------|
+| Client Application | Next.js single-page application, hosted on Vercel |
+| Reverse Proxy | Nginx on the application host |
+| Controller / Service / Data Access layers | FastAPI application, layered by epic |
+| Identity and Access Component | JWT bearer tokens, bcrypt password hashing |
+| Deferred Task Runner | Celery worker, **scaffolded only.** The application declares a task and a broker, but no endpoint dispatches to it and report generation still runs synchronously in the request. It appears in the diagram because it is provisioned and is where long-running work is meant to go |
+| Market Clock, Rotation Pools, Provider Adapters, Lanes, Batch Writer | Python asyncio ingestion service (`stock-poller`) |
+| Operational Store and Read Models | TimescaleDB on PostgreSQL, using hypertables and continuous aggregates |
+| Ephemeral Store | Redis, currently referenced only as the task broker and result backend, not yet used as an application-level cache |
+| Raw Archive | Gzip-compressed, date-partitioned JSON Lines files |
+| Build and Verification Pipeline | GitHub Actions, running Ruff, ESLint, Pyright, TypeScript, pytest, Jest, SonarQube and Codecov |
+| Artefact Registry | Amazon ECR |
+| Deployment Controller | AWS CodeDeploy with blue-green lifecycle scripts on EC2; ECS Fargate for the ingestion service |
+| Secret Store | AWS SSM Parameter Store, encrypted parameters |
+| Availability Monitor | UptimeRobot |
+
+---
+
+## 3.2.1.6 Mapping Quality Requirements to Architectural Decisions
+
+The quality requirements below are the five from the SRS. Each sub-requirement is mapped to the
+architectural mechanism meant to satisfy it, together with where it currently stands. Anything
+designed for but not yet demonstrated is marked as such rather than reported as done.
+
+### QR1: Scalability
+
+| Quality Requirement | Architectural Decision | Status |
+|---------------------|------------------------|--------|
+| **QR 1.1** Continuous data ingestion and storage growth must not consume disk exponentially | Read Model Separation (AP7). Raw observations are partitioned into time-based chunks with intervals tuned per table, 7 days for tick data and 1 year for daily bars, and long-horizon queries are served from cascading pre-computed rollups instead of raw rows. Ingestion is decoupled from the application tier (AP3), so ingestion volume can be throttled or paused at the source through per-provider pacing and the market clock gate without affecting the user-facing service. | Implemented and in use |
+| **QR 1.2** A chunk compression mechanism must be utilised | The raw archive path applies gzip compression to date-partitioned append-only files. Native chunk-level compression on the operational store, which is what this requirement mainly targets, is designed for but not yet switched on. The tables are already hypertables with tuned chunk intervals, which is the structural precondition, but no compression policy has been added. | **Partially satisfied.** Needs a migration adding a compression policy to the tick and options hypertables |
+
+### QR2: Performance
+
+| Quality Requirement | Architectural Decision | Status |
+|---------------------|------------------------|--------|
+| **QR 2.1** Under 2 seconds for 90% of requests under expected load | Pre-computed interval rollups (AP7) bound the cost of the heaviest read path. Bounded connection pooling with liveness checks and periodic recycling (DP7) keeps connection setup out of the request path. The application service is stateless (AP2), so no session lookup happens before a request. Workload isolation (AP3) keeps continuous ingestion off the request path. | **Met at tested load.** Measured p90 of 697 ms and 1.2 s across two k6 runs at up to 20 virtual users, both inside the 2 s target. Not yet measured at target concurrency |
+| **QR 2.2** Support at minimum 500 concurrent users | A stateless application tier behind a reverse proxy (AP2, AP8) allows further instances to be placed behind the proxy without changing application code. Workload isolation (AP3) keeps ingestion load from competing with user requests for application-tier resources. | **Not yet verified.** The current load baseline exercises 20 virtual users, and a 15.78% error rate was seen at that level. That is an open defect and has to be fixed before a 500-user test tells us anything |
+
+### QR3: Maintainability
+
+| Quality Requirement | Architectural Decision | Status |
+|---------------------|------------------------|--------|
+| **QR 3.1** Backend test coverage enforced in CI at 80% or higher | Layered architecture (AP1) with Dependency Injection (DP3) makes every layer independently testable, services against a test session and endpoints with authentication overridden. The ingestion pipeline's filter decomposition (AP4) is mirrored by a layered test suite covering validation helpers, adapter orchestration, ingest worker lanes, the asset cache and the market clock, none of which needs network or database access. Coverage for the application service and the ingestion service is measured on every pipeline run and reported to Codecov. | **Measured, not enforced.** The pipeline collects and uploads coverage but sets no failing threshold. There is no `--cov-fail-under`, no `codecov.yml` target, and the upload steps are configured not to fail the build. The word "enforced" in the requirement is therefore not met yet |
+| **QR 3.2** Frontend test coverage enforced in CI at 80% or higher | The Facade pattern (DP11) keeps components away from transport, so components are tested against mocked hooks and hooks are tested independently of components. Coverage is measured on every pipeline run and reported. | **Measured, not enforced.** The Jest configuration declares `collectCoverageFrom` but no `coverageThreshold`, so a drop below 80% does not fail the build |
+| *(Supporting)* | Vertical decomposition by epic (AP1, C3.1) keeps a change inside one directory. Static analysis, linting, type checking and SonarQube quality gates run on every pull request (C3.2). | Enforced in CI |
+
+### QR4: Security
+
+| Quality Requirement | Architectural Decision | Status |
+|---------------------|------------------------|--------|
+| **QR 4.1** All endpoints except register, login and health require a valid token, 100% | The authentication guard is an injected dependency (DP3) declared on the controller signature, which makes protection part of the endpoint's contract rather than a step a handler can forget. Public endpoints are the stated exception and are declared by leaving the dependency out. | Implemented |
+| **QR 4.2** Missing or invalid tokens return HTTP 401 | The identity component raises one uniform credentials exception for every failure mode, whether the token is malformed, badly signed, expired, carries an unparseable subject, or names a subject that no longer resolves to a user. It carries HTTP 401 and the appropriate authenticate challenge header. Keeping it uniform is intentional, since it stops the response disclosing which check failed. | Implemented |
+| **QR 4.3** Passwords are hashed before storage using bcrypt | Hashing is confined to the identity component (DP5, DP6), so no other layer can write a credential. Only the one-way hash is persisted, which satisfies C4.3. | Implemented |
+| **QR 4.4** Encryption of infrastructure-critical secrets | Secrets live in an encrypted parameter store and are resolved at deploy time into a restricted-permission environment file on the host (C4.4). Nothing is baked into a container image or committed to the repository. Transport is TLS-terminated at the reverse proxy, and the cross-origin policy admits only the known client origins and the generated preview-deployment pattern. A leak path through image pulls was found and closed during the sprint. | Implemented |
+
+### QR5: Usability
+
+| Quality Requirement | Architectural Decision | Status |
+|---------------------|------------------------|--------|
+| **QR 5.1** Intuitive onboarding and streamlined dashboard navigation; seamless virtual portfolio setup and trade execution | Context-based identity propagation (DP12) lets any view react to authentication state without prop threading, so an unauthenticated user sees one coherent prompt instead of a fragmented page. Domain-shaped hooks (DP11) return loading, error and empty states as ordinary return values, which is what makes feedback consistent across views. Lazy asset creation on first sighting (DP8) means a user can search for an instrument that no administrator has pre-registered. | Implemented |
+| **QR 5.2** Minimum System Usability Scale score of 70% during UAT | Architectural support only: a shared component vocabulary and design system (see 4.2 Design Specifications), plus accessibility constraints applied at the component layer rather than page by page, covering non-colour-dependent status encoding and minimum contrast. | **Pending.** Requires UAT to be conducted and scored |
+
+---
+
+## 3.2.1.7 Summary of Open Architectural Items
+
+The following items are specified above but not yet fully realised:
+
+| Item | Requirement affected | Action required |
+|------|----------------------|-----------------|
+| Chunk compression policy not enabled on the operational store | QR 1.2 | Add a migration declaring a compression policy on the tick and options hypertables |
+| Load testing has not reached target concurrency | QR 2.2 | Fix the 15.78% error rate seen at 20 virtual users, then re-baseline towards 500 |
+| Coverage is measured but no threshold fails the build | QR 3.1, QR 3.2 | Add `--cov-fail-under=80` to the backend and ingestion pytest invocations and a `coverageThreshold` of 80% to the Jest configuration, or declare the targets in a `codecov.yml` |
+| Deferred task runner is provisioned but not on any request path | QR 2.1 (headroom) | Dispatch report generation to the task runner instead of running it synchronously, or drop the scaffolding if it is not wanted |
+| System Usability Scale score not yet collected | QR 5.2 | Conduct UAT and record the score |
+
+---
+
 
 # 3.2.2 Technology Requirements
 
