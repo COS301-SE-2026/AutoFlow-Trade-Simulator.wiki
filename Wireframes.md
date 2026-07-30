@@ -334,3 +334,10 @@ The diagrams and sequence summaries below outline user navigation paths across t
 
 2.3 Core Application Navigation Flow
 
+<img width="1280" height="573" alt="Core App Navigation Flow downsize" src="https://github.com/user-attachments/assets/eff836f0-8785-489d-b84b-eb3717600bc9" />
+
+1. **Entry Point:** Accessing the Learning Hub from the **Dashboard** (or top global navigation bar) lands the user directly on the **Strategies Tab** as the default landing view.
+2. **Sub-Tab Navigation:** Users can freely toggle between the **Strategies Tab**, **Greeks Tab**, and **Historical Events Tab** in any direction using the top sub-navigation tab bar without triggering a full page reload.
+3. **Simulation Lifecycle:** 
+   * Launching a scenario from the **Historical Events Tab** opens the **Historical Events Simulator** interface with the selected historical timeline dataset.
+   * Clicking the **"← Back"** button within the simulator exits the active replay mode and returns the user back to the **Historical Events Tab**.
