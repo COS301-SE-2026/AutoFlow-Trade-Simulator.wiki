@@ -109,11 +109,22 @@ The first step to start trading is that you need to create a trading account wit
 
 #### Trading (Buying/Selling)
 
+<div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+  <img width="750" height="750" alt="Market Tab" src="https://github.com/user-attachments/assets/a8ea028c-fe97-4a0a-9e22-cc70810e45a8" />
+  <p> <i> Figure 8. Strategies page (strategy select page) </i> </p>
+</div>
+
+The market page is where buying and selling stocks will happen.
+
+* **Specify Quantity:** Enter the desired value in the **quantity** field.
+* **Execute Trade:** After entering a value into **quantity** field either click the **buy** or **sell** button to complete your transaction.
+* **Review Activity:** At the very bottom of the screen you will see a brief summary of all your actions.
+
 ### View and learn a trading strategy
 
 <div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
   <img width="750" height="750" alt="strategies page" src="https://github.com/user-attachments/assets/a5017282-15d6-460f-8e83-1166942e9316" />
-  <p> <i> Figure 8. Strategies page (strategy select page) </i> </p>
+  <p> <i> Figure 9. Strategies page (strategy select page) </i> </p>
 </div>
 
 Navigate to the **Learning** section to browse available trading strategies. A secondary sub-navigation bar at the top of the page helps you toggle seamlessly between different learning sub-pages. 
@@ -125,8 +136,8 @@ Navigate to the **Learning** section to browse available trading strategies. A s
 #### Historical Events
 
 <div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
-  <img width="750" height="750" alt="Historical events page" src="https://github.com/user-attachments/assets/4e4159e9-de10-446e-8163-ab9fe97272f2" />
-  <p> <i> Figure 9. Historical events sub-page </i> </p>
+ <img width="750" height="750" alt="Historical_Simulation" src="https://github.com/user-attachments/assets/0e7de154-7785-4ec8-8b18-9966deeb4aa6" />
+  <p> <i> Figure 10. Historical events sub-page </i> </p>
 </div>
 
 You can test your strategies against real historical data scenarios:
@@ -137,24 +148,25 @@ You can test your strategies against real historical data scenarios:
 
 <div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
   <img width="750" height="750" alt="Historical simulation" src="https://github.com/user-attachments/assets/ac3cde44-f09f-4107-98cc-cfea62e8b814" />
-  <p> <i> Figure 10. Historical Simulation interface </i> </p>
+  <p> <i> Figure 11. Historical Simulation interface </i> </p>
 </div>
 
 This is the historical simulation. In this interface you can buy and sell stocks in real time, the historical data updates automatically.
+This page functions similarly to the market page.
 
 ### Greeks
 
 
 <div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
   <img width="750" height="750" alt="Greeks" src="https://github.com/user-attachments/assets/c6d68e42-2d24-4f85-a04b-623979eebe96" />
-  <p> <i> Figure 11. Greeks viewing page </i> </p>
+  <p> <i> Figure 12. Greeks viewing page </i> </p>
 </div>
 
 The Greeks page will explain how each respective Greek works. Click on any specific Greek to view its formula explanation and practical calculation examples.
 
 <div align="center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
   <img width="750" height="750" alt="Greeks example" src="https://github.com/user-attachments/assets/e2e01ba1-fd6c-4316-895e-49b37d092e0e" />
-  <p> <i> Figure 12. Greek explanation sub menu </i> </p>
+  <p> <i> Figure 13. Greek explanation sub menu </i> </p>
 </div>
 
 ## Troubleshooting
