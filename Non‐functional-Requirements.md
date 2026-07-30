@@ -1,5 +1,21 @@
-# Scalability
-* **Data compression and storage efficiency:** The data should utilize compression to ensure that continuous data ingestion and long-term storage growth does not exponentially increase disk consumption. This will be done through the systems time series tables that utilize hyper table chunk compression (via TimescaleDB).
+# QR1: Scalability
+
+<div align="center">
+
+|  | Requirement | Target |
+| :--- | :---: | :---: |
+| QR 1.1 | Continuous data ingestion & storage growth | Exponential disk consumption prevented |
+| QR 1.2 | Compression mechanism | Utilize a chunk compression algorithm |
+
+</div>
+
+### Noted and addressed.
+
+The database architecture leverages TimescaleDB hypertables to automatically chunk incoming time-series data by time intervals. Rather than storing all records in a single growing table, historical chunks are compressed in the background through columnar compression algorithms natively supported by TimescaleDB. This keeps active, recent chunks uncompressed for fast writes while shrinking stale historical data by up to 90%, preventing continuous data ingestion from inflating disk consumption exponentially.
+
+### Possible Alternatives.
+
+What can be stated with absolute confidence is QR 1.2. The chunk compression runs as an automated background policy within the database engine itself, requiring zero application logic or manual intervention. As ingestion volume grows, older data is compressed transparently without impacting active write performance. Bounding disk growth past initial storage limits is managed simply by configuring chunk intervals and retention policies, rather than altering the core architecture. 
 
 # Performance
 * **Response Latency**: All API endpoints must fulfill and response to inbound HTTP requests within 200 milliseconds under a standard concurrent load of up to 500 active users
