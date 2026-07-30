@@ -322,7 +322,7 @@ The diagrams and sequence summaries below outline user navigation paths across t
 
 2.2 Learning Page Navigation Flow
 
-<img width="1813" height="926" alt="Learning Navigation Flow downsize" src="https://github.com/user-attachments/assets/89229eb7-591d-4d08-91dd-e4cf614d21af" />
+<img width="979" height="500" alt="Learning Navigation Flow downsized again" src="https://github.com/user-attachments/assets/1737c14d-5c2b-4dcc-a110-4a9cfb892f38" />
 
 1. **Entry Point:** Accessing the Learning Hub from the **Dashboard** (or top global navigation bar) lands the user directly on the **Strategies Tab** as the default landing view.
 2. **Sub-Tab Navigation:** Users can freely toggle between the **Strategies Tab**, **Greeks Tab**, and **Historical Events Tab** in any direction using the top sub-navigation tab bar without triggering a full page reload.
