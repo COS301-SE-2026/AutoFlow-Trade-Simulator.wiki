@@ -1,8 +1,8 @@
 # AutoFlow — Wireframes
 
-**System Name:** AutoFlow Trade Simulator
-**Team:** CDT
-**Client/Project Context:** EPI-USE | COS 301 Capstone 2026  
+- **System Name:** AutoFlow Trade Simulator
+- **Team:** CDT
+- **Client/Project Context:** EPI-USE | COS 301 Capstone 2026  
 
 ---
 
@@ -312,10 +312,25 @@ The diagrams and sequence summaries below outline user navigation paths across t
 
 ### 2.1 Authentication & Onboarding Flow
 
-<img width="5030" height="4125" alt="Auth navigation flow" src="https://github.com/user-attachments/assets/4f69045b-8725-449c-b3c2-f710077f0030" />
+<img width="1258" height="1032" alt="Auth navigation flow downsize" src="https://github.com/user-attachments/assets/8ed6396c-4b46-4668-812c-3dd98d56be0e" />
 
 1. **Entry:** Visitors arrive at the **Splash Page**. Clicking "Log In" leads to the **Login Page**; clicking "Get Started" leads to the **Registration Page**.
 2. **Registration:** Users complete form validation. Upon successful registration, they receive a confirmation toast and are routed to the **Dashboard Page**.
 3. **Authentication:** Entering valid credentials authenticates the session and routes the user directly to the **Portfolio Dashboard**.
 
 ---
+
+2.2 Learning Page Navigation Flow
+
+<img width="1813" height="926" alt="Learning Navigation Flow downsize" src="https://github.com/user-attachments/assets/89229eb7-591d-4d08-91dd-e4cf614d21af" />
+
+1. **Entry Point:** Accessing the Learning Hub from the **Dashboard** (or top global navigation bar) lands the user directly on the **Strategies Tab** as the default landing view.
+2. **Sub-Tab Navigation:** Users can freely toggle between the **Strategies Tab**, **Greeks Tab**, and **Historical Events Tab** in any direction using the top sub-navigation tab bar without triggering a full page reload.
+3. **Simulation Lifecycle:** 
+   * Launching a scenario from the **Historical Events Tab** opens the **Historical Events Simulator** interface with the selected historical timeline dataset.
+   * Clicking the **"← Back"** button within the simulator exits the active replay mode and returns the user back to the **Historical Events Tab**.
+
+---
+
+2.3 Core Application Navigation Flow
+
