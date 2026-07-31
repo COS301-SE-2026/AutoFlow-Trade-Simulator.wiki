@@ -7,7 +7,7 @@
 
 ---
 
-{introduction}
+This section defines the architectural foundation, technology choices, deployment topology, and API contracts for the AutoFlow Trade Simulator. The system's architecture is driven by a fundamental separation between its two workloads: an interactive, latency-sensitive user application and a continuous, autonomous market data ingestion pipeline. Deployed and scaled independently, these components share only the persistence layer. This design is further constrained by a strict student-scale cloud budget, rate-limited third-party APIs, and an eight-provider data landscape, all of which are addressed explicitly in the decisions that follow. Section 3.2.1 documents the architectural and design patterns, quality requirements, and constraints; 3.2.2 specifies the technology stack; 3.2.3 describes the deployment infrastructure and CI/CD pipeline; and 3.2.4 details the REST API contracts that govern client-server interaction.
 
 # 3.2.1 Architectural Requirements
 ---
