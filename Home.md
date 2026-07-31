@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.svg" width="880" alt="AutoFlow Trade Simulator" />
+  <img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/banner.svg" width="880" alt="AutoFlow Trade Simulator" />
 </p>
 
 <h3 align="center">Team CDT &nbsp;·&nbsp; AutoFlow Trade Simulator</h3>
@@ -19,14 +19,14 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://TODO-LIVE-URL">Live System</a></strong> &nbsp;·&nbsp;
+  <strong><a href="https://www.autoflowtradingsimulator.co.za">Live System</a></strong> &nbsp;·&nbsp;
   <a href="https://github.com/COS301-SE-2026/AutoFlow-Trade-Simulator/wiki">Documentation Wiki</a> &nbsp;·&nbsp;
   <a href="https://github.com/orgs/COS301-SE-2026/projects">Project Board</a>
 </p>
 
-<p align="center"><img src="docs/images/divider.svg" width="800" alt="" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/divider.svg" width="800" alt="" /></p>
 
-## <img src="docs/images/telescope.svg" width="24" height="24"> Why AutoFlow
+## <img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/telescope.svg" width="24" height="24"> Why AutoFlow
 
 Most trading platforms are built for people who already know how to trade. Beginners open them to dense dashboards, metrics nobody explains, and no sense of what a good decision looks like. Practice accounts help, but they hand you a balance and leave you to work out the rest alone. A practice account tells you that you lost money, not why. Most people give up before they learn anything, and some carry the same habits into a real account.
 
@@ -35,23 +35,23 @@ AutoFlow is a trading simulator that runs on real market data. You trade with vi
 <table width="100%">
   <tr>
     <td width="33%" valign="top">
-      <h3 align="center"><img src="docs/images/trending-up.svg" width="20" height="20"> Realistic Simulation</h3>
+      <h3 align="center"><img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/trending-up.svg" width="20" height="20"> Realistic Simulation</h3>
       <p align="center">Stocks, options, crypto and commodities priced off live market data. Virtual balance, real volatility.</p>
     </td>
     <td width="33%" valign="top">
-      <h3 align="center"><img src="docs/images/trophy.svg" width="20" height="20"> Gamified Learning</h3>
+      <h3 align="center"><img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/trophy.svg" width="20" height="20"> Gamified Learning</h3>
       <p align="center">Leaderboards and achievements that turn practice into something worth competing at.</p>
     </td>
     <td width="33%" valign="top">
-      <h3 align="center"><img src="docs/images/sparkles.svg" width="20" height="20"> AI-Powered Insights</h3>
+      <h3 align="center"><img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/sparkles.svg" width="20" height="20"> AI-Powered Insights</h3>
       <p align="center">An optional assistant reviews your portfolio and suggests where to look next.</p>
     </td>
   </tr>
 </table>
 
-<p align="center"><img src="docs/images/divider.svg" width="800" alt="" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/divider.svg" width="800" alt="" /></p>
 
-## <img src="docs/images/compass.svg" width="24" height="24"> Documentation
+## <img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/compass.svg" width="24" height="24"> Documentation
 
 All project documentation lives in the [GitHub Wiki](https://github.com/COS301-SE-2026/AutoFlow-Trade-Simulator/wiki).
 
@@ -66,9 +66,9 @@ All project documentation lives in the [GitHub Wiki](https://github.com/COS301-S
 | | [Brand Style Guide](https://github.com/COS301-SE-2026/AutoFlow-Trade-Simulator/wiki/Brand-Style-Guide) | Colour, typography, tokens, components and accessibility. |
 | | [Wireframes](https://github.com/COS301-SE-2026/AutoFlow-Trade-Simulator/wiki/Wireframes) | Interface designs. |
 
-<p align="center"><img src="docs/images/divider.svg" width="800" alt="" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/divider.svg" width="800" alt="" /></p>
 
-## <img src="docs/images/layers.svg" width="24" height="24"> Tech Stack
+## <img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/layers.svg" width="24" height="24"> Tech Stack
 
 | Component | Stack | Why |
 | :--- | :--- | :--- |
@@ -81,9 +81,9 @@ All project documentation lives in the [GitHub Wiki](https://github.com/COS301-S
 | **CI/CD** | `GitHub Actions` `AWS CodeDeploy` | Lint and test on every PR, blue/green deployment on merge to `main`. |
 | **Containerisation** | `Docker` `Docker Compose` | Reproducible builds, and one-command local orchestration. |
 
-<p align="center"><img src="docs/images/divider.svg" width="800" alt="" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/divider.svg" width="800" alt="" /></p>
 
-## <img src="docs/images/boxes.svg" width="24" height="24"> Engineering Process
+## <img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/boxes.svg" width="24" height="24"> Engineering Process
 
 <table width="100%">
   <tr>
@@ -111,9 +111,9 @@ All project documentation lives in the [GitHub Wiki](https://github.com/COS301-S
 
 **Secrets** — no credentials are committed. Local configuration follows the `.env.example` pattern; CI and deployment read from GitHub Actions secrets.
 
-<p align="center"><img src="docs/images/divider.svg" width="800" alt="" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/divider.svg" width="800" alt="" /></p>
 
-## <img src="docs/images/compass.svg" width="24" height="24"> Getting Started
+## <img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/compass.svg" width="24" height="24"> Getting Started
 
 You'll need **Node.js**, **npm** and **Docker**.
 
@@ -148,9 +148,9 @@ npm run dev            # 6. run frontend + backend
 
 </details>
 
-<p align="center"><img src="docs/images/divider.svg" width="800" alt="" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/divider.svg" width="800" alt="" /></p>
 
-## <img src="docs/images/trophy.svg" width="24" height="24"> The Team
+## <img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/trophy.svg" width="24" height="24"> The Team
 
 <p align="center">Team CDT, five developers building AutoFlow for EPI-USE.</p>
 
@@ -215,11 +215,9 @@ npm run dev            # 6. run frontend + backend
   </tr>
 </table>
 
-<p align="center"><img src="docs/images/divider.svg" width="800" alt="" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/divider.svg" width="800" alt="" /></p>
 
-## <img src="docs/images/heart-handshake.svg" width="24" height="24"> Built With Support From
+## <img src="https://raw.githubusercontent.com/COS301-SE-2026/AutoFlow-Trade-Simulator/main/docs/images/heart-handshake.svg" width="24" height="24"> Built With Support From
 
 - **EPI-USE**, our industry client, for the brief behind AutoFlow
 - The maintainers of the open-source tools this project is built on
-
-<p align="center"><img src="docs/images/divider.svg" width="800" alt="" /></p>
