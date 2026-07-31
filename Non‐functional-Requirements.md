@@ -11,7 +11,7 @@
 
 ### How our architecture supports this.
 
-The database architecture leverages TimescaleDB hypertables to automatically chunk incoming time-series data by time intervals. Rather than storing all records in a single growing table, historical chunks are compressed in the background through columnar compression algorithms natively supported by TimescaleDB. This keeps active, recent chunks uncompressed for fast writes while shrinking stale historical data by up to 90%, preventing continuous data ingestion from inflating disk consumption exponentially.
+The database architecture leverages TimescaleDB hypertables to automatically chunk incoming time-series data by time intervals. Rather than storing all records in a single growing table, historical chunks are compressed in the background through columnar compression algorithms natively supported by TimescaleDB. This keeps active, recent chunks uncompressed for fast writes while shrinking stale historical data by up to 90%, preventing continuous data ingestion from inflating disk consumption exponentially. We also have a AWS Load Balancer(ALB) which will duplicate the backend container if it fails a health check due to load.
 
 ### Noted and addressed.
 
