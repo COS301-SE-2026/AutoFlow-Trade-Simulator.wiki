@@ -141,7 +141,7 @@ This section defines the microcopy standards for the AutoFlow Trade Simulator UI
 
 ---
 
-## 4. Changelog (Demo 1 → Demo 2)
+## 7. Changelog (Demo 1 → Demo 2)
 
 This section highlights structural updates, additions, and architectural refinements made to the specification document between **Demo 1** and **Demo 2**.
 
