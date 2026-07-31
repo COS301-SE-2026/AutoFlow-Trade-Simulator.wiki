@@ -98,3 +98,59 @@ Every button component implements eight distinct visual states:
   * White text on Error Red (`#ffffff` / `#e53e3e`): **4.6:1** (Passes AA).
 * **Keyboard Navigation**: All interactive trade controls, forms, and modals are reachable via sequential `Tab` navigation with visible green focus indicators (`#3dbf79`).
 * **Screen Reader Compatibility**: Decorative icons use `aria-hidden="true"`, while meaningful controls and status badges provide descriptive `aria-label` text.
+
+---
+
+## 6. UI Voice & Tone Guidelines
+
+This section defines the microcopy standards for the AutoFlow Trade Simulator UI. The tone balances **professional trading precision** with **approachable educational guidance**.
+
+### 6.1 Core Persona & Principles
+* **Direct & Action-Oriented:** Avoid fluff or passive phrasing. Lead with strong verbs.
+* **Encouraging, Never Condescending:** Treat users like evolving quantitative traders, even when explaining basic concepts.
+* **Security-Conscious & Clear:** Ensure system boundaries and paper-trading contexts are explicitly communicated.
+
+---
+
+### 6.2 Component Copy Specifications
+
+#### Button Labels
+* **Rules:** Keep to 2–4 words max. Start with an explicit verb. Avoid ambiguous terms like "Submit" or "Click Here".
+* **Standard Patterns:**
+  * Primary Actions: `Execute Buy Order`, `Start Simulation`, `Create Free Account`
+  * Secondary Actions: `View Interactive Demo`, `Run Backtest`, `Copy Code`
+  * Navigation / Context: `← Back to Historical Events`, `Next Step`
+
+#### Error Messages
+* **Rules:** Be non-blaming, explain what went wrong, and immediately state how to resolve it. Never expose sensitive system stack traces.
+* **Examples:**
+  * *Auth Failure:* `"Invalid email or password. Please try again or reset your password."` *(Prevents account enumeration)*
+  * *Insufficient Funds:* `"Order cost (R15,400.00) exceeds your available buying power (R10,000.00). Lower your quantity or add funds."`
+  * *Invalid Parameter:* `"Limit buy price must be lower than the current market price (R178.47)."`
+
+#### Empty States
+* **Rules:** Address what is missing, explain why it's empty, and provide an immediate primary action CTA to populate the state.
+* **Examples:**
+  * *Empty Positions:* 
+    > **No active positions**  
+    > You haven't placed any trades yet. Select an asset from the Markets tab or run a strategy from Flow AI to open your first paper trade.  
+    > `[ Explore Markets ]`
+  * *Empty Trade History (Event Sim):* 
+    > **No trades executed**  
+    > Use the Buy/Sell panel on the right to place trades as the historical timeline advances.
+
+---
+
+## 4. Changelog (Demo 1 → Demo 2)
+
+This section highlights structural updates, additions, and architectural refinements made to the specification document between **Demo 1** and **Demo 2**.
+
+| Component / Section | Change Type | Summary of Changes | Rationale |
+| :--- | :--- | :--- | :--- |
+| **Information Architecture** | Structural Split | Separated **Learning Center** (Strategies, Greeks, Replays) from the **Help Center** (Tutorials & FAQ). | Clarifies system hierarchy. Learning contains core simulation features, while Help handles platform support. |
+| **Learning Hub Sub-Tabs** | Feature Addition | Expanded Section `1.7` into explicit sub-tabs: `1.7.1 Strategies`, `1.7.2 Options Greeks`, and `1.7.3 Historical Events`. | Gives dedicated layout room to complex data structures like the Options Greeks matrix and scenario filters. |
+| **Historical Event Simulator** | Feature Addition | Added Section `1.7.3.2` specifying playback controls (`1x`, `2x`, `4x`), step timeline progress, and real-time P&L tracking. | Delivers on core COS 301 project capstone requirements for interactive historical backtest replay. |
+| **Navigation Flows** | Architecture Update | Added Section `2.3` mapping sub-tab navigation and simulation state entry/exit routines. | Ensures frontend developers have clear routing logic for non-destructive page transitions. |
+| **UI Copy & Microcopy** | Standard Added | Introduced Section `3` (Voice & Tone Guidelines) covering buttons, empty states, and errors. | Standardizes design system implementation across team members for Demo 2 deliverables. |
+
+---
