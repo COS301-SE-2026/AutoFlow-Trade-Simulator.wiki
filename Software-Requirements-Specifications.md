@@ -47,15 +47,15 @@ Enumerations:
 
 #### 4.1.3 User Stories & User Characteristics
 
-[link to the new location]
+[[link to the new location]](https://github.com/COS301-SE-2026/AutoFlow-Trade-Simulator/wiki/User-Stories---User-Characteristics)
 
 #### 4.1.4 Use Cases
 
-[link to the new location]
+[[link to the new location]](https://github.com/COS301-SE-2026/AutoFlow-Trade-Simulator/wiki/Use-Cases-and-Use-Case-Diagrams)
 
 #### 4.1.5 Functional Requirements
 
-[link to the new location]
+[[link to the new location]](https://github.com/COS301-SE-2026/AutoFlow-Trade-Simulator/wiki/Functional-Requirements)
 
 ## 4.1.6 Quality Requirements
 
