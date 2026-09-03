@@ -130,5 +130,5 @@ We are aware that intuitive UI design alone does not guarantee high user satisfa
 
 ## Priority legend
 
-1) High Priority: This must be finished as soon as humanly possible it is critical to hitting desired NFR requirements must be sumbmited in well under 3-5 days.
-2) Medium Priority: Must be finished with in a timely manner depending on whats being implemented must be submited within a week.
+1) High Priority: This must be finished as soon as humanly possible it is critical to hitting desired NFR requirements must be submitted in well under 3-5 days.
+2) Medium Priority: Must be finished with in a timely manner depending on whats being implemented must be submitted within a week.
