@@ -73,7 +73,7 @@ The token is obtained from the registration, login, or Google login service. The
 | 403 Forbidden | The requested resource belongs to a different user |
 | 404 Not Found | No data exists for the requested symbol or identifier |
 | 422 Unprocessable Entity | The request body or query parameters failed validation |
-| 500 Internal Server Error | An unhandled server-side error. Currently returned by several Simulation endpoints in place of the 422/403/404 they are intended to return — see the note under [3.2.4.8](#3248-simulation-services) |
+| 500 Internal Server Error | An unhandled server-side error. Currently returned by several Simulation endpoints in place of the 422/403/404 they are intended to return; see the note under [3.2.4.8](#3248-simulation-services) |
 
 **Monetary values** are transmitted as decimal-precision values (18 digits, 4 decimal places) and should be parsed as fixed-point, not floating point, by clients.
 
@@ -301,7 +301,7 @@ The token is obtained from the registration, login, or Google login service. The
 
 **Usage / Interaction Rules:**
 - Send a POST request to /portfolio/accounts/{account_id} with ticker, direction, and quantity in JSON format
-- Orders execute at market: the price is taken from the asset's most recent recorded real-time tick, not from the request and **not** from the Market Data summary endpoint (the two services draw from independent price sources — see the note under [Get Asset Summary Service](#get-asset-summary-service))
+- Orders execute at market: the price is taken from the asset's most recent recorded real-time tick, not from the request and not from the Market Data summary endpoint (the two services draw from independent price sources; see the note under [Get Asset Summary Service](#get-asset-summary-service))
 - The balance update and the transaction record are committed together, so a failed trade leaves no partial state
 - Returns 200 OK with the trade result
 - Returns 400 Bad Request if the account does not exist, the ticker is unknown, no real-time tick has been recorded yet for the asset, the balance is insufficient for a buy, or the held quantity is insufficient for a sell
@@ -497,7 +497,7 @@ The token is obtained from the registration, login, or Google login service. The
 
 **Usage / Interaction Rules:**
 - Send a GET request to /market-data/assets/{ticker}/summary
-- `current_price` here comes from the same mock generator as the price history endpoint, and is **not** the price used to execute trades — the Trading service prices orders from the most recent recorded real-time tick instead (see [Execute Trade Service](#execute-trade-service))
+- `current_price` here comes from the same mock generator as the price history endpoint, and is not the price used to execute trades. The Trading service prices orders from the most recent recorded real-time tick instead (see [Execute Trade Service](#execute-trade-service))
 - Returns 200 OK with the summary object
 - Returns 404 Not Found if the ticker is not a recognised symbol
 
@@ -932,7 +932,7 @@ Each `SimulationAction` contains:
 - Actions are appended to the simulation's action log; the log is the record of the user's decisions
 - Returns 200 OK with the updated session state
 - Returns 401 Unauthorized if the caller is not authenticated
-- Intended to return 403 Forbidden if the simulation belongs to another user; currently returns 403 correctly only when the simulation exists — a nonexistent simulation_id currently returns 500 Internal Server Error instead of 403/404 (see the known-issue note above)
+- Intended to return 403 Forbidden if the simulation belongs to another user; currently returns 403 correctly only when the simulation exists. A nonexistent simulation_id currently returns 500 Internal Server Error instead of 403/404 (see the known-issue note above)
 - Intended to return 422 Unprocessable Entity if a quantity is not positive, a timestamp falls outside the simulation date range, or no historical bar exists for the action's date; currently returns 500 Internal Server Error instead (see the known-issue note above)
 
 ---
@@ -978,7 +978,7 @@ The `summary` object contains:
 - Finalisation marks the simulation complete and persists its summary; further actions should not be appended
 - Returns 200 OK with the finalised simulation and its summary
 - Returns 401 Unauthorized if the caller is not authenticated
-- Intended to return 403 Forbidden if the simulation belongs to another user; currently returns 403 correctly only when the simulation exists — a nonexistent simulation_id currently returns 500 Internal Server Error instead (see the known-issue note above)
+- Intended to return 403 Forbidden if the simulation belongs to another user; currently returns 403 correctly only when the simulation exists. A nonexistent simulation_id currently returns 500 Internal Server Error instead (see the known-issue note above)
 
 ---
 
