@@ -7,6 +7,7 @@
 - [3.2.4.1 Authentication Services](#3241-authentication-services)
   - [User Registration Service](#user-registration-service)
   - [User Login Service](#user-login-service)
+  - [Google Login Service](#google-login-service)
 - [3.2.4.2 International Account Services](#3242-international-account-services)
   - [Get All Accounts Service](#get-all-accounts-service)
   - [Get Account By ID Service](#get-account-by-id-service)
@@ -15,6 +16,7 @@
   - [Execute Trade Service](#execute-trade-service)
   - [Get Trade History Service](#get-trade-history-service)
   - [Get Holdings Service](#get-holdings-service)
+  - [Get Portfolio History Service](#get-portfolio-history-service)
 - [3.2.4.4 Market Data Services](#3244-market-data-services)
   - [Get Asset List Service](#get-asset-list-service)
   - [Get Asset Price History Service](#get-asset-price-history-service)
@@ -24,10 +26,13 @@
   - [Get Predefined Interval Chart Service](#get-predefined-interval-chart-service)
 - [3.2.4.6 Real-Time Data Services](#3246-real-time-data-services)
   - [Get Real-Time Ticks Service](#get-real-time-ticks-service)
+  - [Get Real-Time Symbol List Service](#get-real-time-symbol-list-service)
+  - [Get Top Movers Service](#get-top-movers-service)
 - [3.2.4.7 Greeks Services](#3247-greeks-services)
   - [Get Greeks By Symbol Service](#get-greeks-by-symbol-service)
   - [Get Greeks Price History Service](#get-greeks-price-history-service)
   - [Get Market Condition Service](#get-market-condition-service)
+  - [Calculate Greeks Service](#calculate-greeks-service)
 - [3.2.4.8 Simulation Services](#3248-simulation-services)
   - [Get Strategy List Service](#get-strategy-list-service)
   - [Get Strategy Detail Service](#get-strategy-detail-service)
@@ -37,8 +42,12 @@
 - [3.2.4.9 Reporting Services](#3249-reporting-services)
   - [Generate Report Service](#generate-report-service)
   - [Get Report History Service](#get-report-history-service)
-- [3.2.4.10 System Services](#32410-system-services)
+- [3.2.4.10 News Services](#32410-news-services)
+  - [Create News Item Service](#create-news-item-service)
+  - [Query News Service](#query-news-service)
+- [3.2.4.11 System Services](#32411-system-services)
   - [Health Check Service](#health-check-service)
+  - [Demo Service](#demo-service)
   - [Epic Status Service](#epic-status-service)
 
 ---
@@ -53,7 +62,7 @@
 Authorization: Bearer <access_token>
 ```
 
-The token is obtained from the registration or login service. The authenticated user is resolved from the token's `sub` claim; the client never sends a user ID.
+The token is obtained from the registration, login, or Google login service. The authenticated user is resolved from the token's `sub` claim; the client never sends a user ID.
 
 **Common error responses:**
 
@@ -64,6 +73,7 @@ The token is obtained from the registration or login service. The authenticated 
 | 403 Forbidden | The requested resource belongs to a different user |
 | 404 Not Found | No data exists for the requested symbol or identifier |
 | 422 Unprocessable Entity | The request body or query parameters failed validation |
+| 500 Internal Server Error | An unhandled server-side error. Currently returned by several Simulation endpoints in place of the 422/403/404 they are intended to return — see the note under [3.2.4.8](#3248-simulation-services) |
 
 **Monetary values** are transmitted as decimal-precision values (18 digits, 4 decimal places) and should be parsed as fixed-point, not floating point, by clients.
 
@@ -82,7 +92,7 @@ The token is obtained from the registration or login service. The authenticated 
 | Name | Type | Description |
 |------|------|-------------|
 | email | string | A valid, unique email address |
-| password | string | User's password, minimum 8 characters |
+| password | string | User's password, minimum 8 characters and must contain at least one punctuation/symbol character |
 | full_name | string | User's full name |
 
 **Outputs:**
@@ -95,9 +105,10 @@ The token is obtained from the registration or login service. The authenticated 
 **Usage / Interaction Rules:**
 - Send a POST request to /auth/register with email, password, and full_name in JSON format
 - The password is hashed before storage; the plaintext password is never persisted
+- The password must be at least 8 characters long **and** contain a symbol; either violation returns 400
 - A portfolio named "{full_name}'s portfolio" is created for the user in the same transaction
 - Returns 200 OK on success
-- Returns 400 Bad Request if the password is shorter than 8 characters
+- Returns 400 Bad Request if the password is shorter than 8 characters or does not contain a symbol
 - Returns 409 Conflict if the email address is already registered
 - Returns 422 Unprocessable Entity if the email address is not a valid format
 
@@ -129,6 +140,32 @@ The token is obtained from the registration or login service. The authenticated 
 - Logout is performed client-side by discarding the stored token; no server call is required
 - Returns 200 OK on success
 - Returns 401 Unauthorized if the email is unknown or the password does not match
+
+---
+
+### Google Login Service
+
+**Description:** Authenticates or registers a user via a Google-issued ID token, and returns an access token.
+
+**Endpoint:** POST /auth/google
+
+**Inputs:**
+
+| Name | Type | Description |
+|------|------|-------------|
+| id_token | string | The ID token issued by Google Sign-In on the client |
+
+**Outputs:**
+
+| Name | Type | Description |
+|------|------|-------------|
+| access_token | string | JWT access token for authenticated requests |
+| token_type | string | Token scheme, always `bearer` |
+
+**Usage / Interaction Rules:**
+- Send a POST request to /auth/google with id_token in JSON format
+- If no account exists for the Google account's email, one is created automatically (with its own portfolio, as in registration); otherwise the existing account is logged in
+- Returns 200 OK on success
 
 ---
 
@@ -264,10 +301,10 @@ The token is obtained from the registration or login service. The authenticated 
 
 **Usage / Interaction Rules:**
 - Send a POST request to /portfolio/accounts/{account_id} with ticker, direction, and quantity in JSON format
-- Orders execute at market: the price is taken from the asset's current market summary, not from the request
+- Orders execute at market: the price is taken from the asset's most recent recorded real-time tick, not from the request and **not** from the Market Data summary endpoint (the two services draw from independent price sources — see the note under [Get Asset Summary Service](#get-asset-summary-service))
 - The balance update and the transaction record are committed together, so a failed trade leaves no partial state
 - Returns 200 OK with the trade result
-- Returns 400 Bad Request if the account does not exist, the ticker is unknown, the balance is insufficient for a buy, or the held quantity is insufficient for a sell
+- Returns 400 Bad Request if the account does not exist, the ticker is unknown, no real-time tick has been recorded yet for the asset, the balance is insufficient for a buy, or the held quantity is insufficient for a sell
 - Returns 403 Forbidden if the account belongs to another user
 
 ---
@@ -338,6 +375,35 @@ The token is obtained from the registration or login service. The authenticated 
 
 ---
 
+### Get Portfolio History Service
+
+**Description:** Retrieves a daily time series of an account's total value, reconstructed from its transaction history.
+
+**Endpoint:** GET /portfolio/accounts/{account_id}/history
+
+**Inputs:**
+
+| Name | Type | Description |
+|------|------|-------------|
+| account_id | integer | Path variable identifying the account |
+| user_id | integer | Extracted automatically from the JWT bearer token |
+
+**Outputs:** a list of history points under `points`.
+
+| Name | Type | Description |
+|------|------|-------------|
+| date | date | The date of the data point |
+| total_value | Decimal | Total account value (cash plus holdings, valued at that date) on that date |
+
+**Usage / Interaction Rules:**
+- Send a GET request to /portfolio/accounts/{account_id}/history
+- The series is reconstructed day-by-day from the account's transaction log, not stored separately
+- Returns 200 OK with the history points
+- Returns 400 Bad Request if the account does not exist
+- Returns 403 Forbidden if the account belongs to another user
+
+---
+
 ## 3.2.4.4 Market Data Services
 
 ### Get Asset List Service
@@ -363,6 +429,7 @@ The token is obtained from the registration or login service. The authenticated 
 
 **Usage / Interaction Rules:**
 - Send a GET request to /market-data/assets - no authentication required
+- Data is produced by a mock generator, not sourced from ingested market data
 - Returns 200 OK with the asset list
 
 ---
@@ -378,10 +445,10 @@ The token is obtained from the registration or login service. The authenticated 
 | Name | Type | Description |
 |------|------|-------------|
 | ticker | string | Path variable identifying the asset |
-| interval | string | Query parameter for the bar interval (e.g. `1d`) |
+| interval | string | Query parameter for the bar interval; one of `1d`, `1w`, `1m` |
 | start_date | datetime | Query parameter for the first bar in the series |
 | count | integer | Query parameter for the number of bars to return |
-| base_price | float | Query parameter seeding the generated series in mock mode |
+| base_price | float | Query parameter seeding the generated series |
 
 **Outputs:** a list of OHLCV bar objects.
 
@@ -399,14 +466,16 @@ The token is obtained from the registration or login service. The authenticated 
 **Usage / Interaction Rules:**
 - Send a GET request to /market-data/assets/{ticker}/prices with the desired query parameters
 - Tickers containing a slash are supported and must be URL-encoded by the caller
-- In development environments the series is generated deterministically; in production it is sourced from ingested market data
+- The series is always produced by a deterministic mock generator; there is currently no code path that sources it from ingested/real market data, in any environment
 - Returns 200 OK with the bar list
+- Returns 404 Not Found if the ticker is not a recognised symbol
+- Returns 422 Unprocessable Entity if interval is not one of `1d`, `1w`, `1m`
 
 ---
 
 ### Get Asset Summary Service
 
-**Description:** Retrieves the latest daily aggregate for a ticker, including the price used to execute trades.
+**Description:** Retrieves the latest daily aggregate for a ticker, as produced by the mock market data generator.
 
 **Endpoint:** GET /market-data/assets/{ticker}/summary
 
@@ -421,15 +490,16 @@ The token is obtained from the registration or login service. The authenticated 
 | Name | Type | Description |
 |------|------|-------------|
 | ticker | string | Symbol of the asset |
-| current_price | float | Latest traded price |
+| current_price | float | Latest mock-generated price |
 | daily_high | float | Highest price so far in the current day |
 | daily_low | float | Lowest price so far in the current day |
 | timestamp | string | When the summary was produced |
 
 **Usage / Interaction Rules:**
 - Send a GET request to /market-data/assets/{ticker}/summary
-- `current_price` is the price the trading service uses to execute market orders
+- `current_price` here comes from the same mock generator as the price history endpoint, and is **not** the price used to execute trades — the Trading service prices orders from the most recent recorded real-time tick instead (see [Execute Trade Service](#execute-trade-service))
 - Returns 200 OK with the summary object
+- Returns 404 Not Found if the ticker is not a recognised symbol
 
 ---
 
@@ -439,13 +509,13 @@ The token is obtained from the registration or login service. The authenticated 
 
 **Description:** Retrieves a sampled OHLCV series for an asset over a caller-defined date range, down-sampled to a requested number of points.
 
-**Endpoint:** GET /assets/{asset_id}/chart_custom
+**Endpoint:** GET /assets/{symbol}/chart_custom
 
 **Inputs:**
 
 | Name | Type | Description |
 |------|------|-------------|
-| asset_id | integer | Path variable identifying the asset |
+| symbol | string | Path variable identifying the asset by ticker symbol; resolved internally to the asset's identifier |
 | start_date | datetime | Query parameter for the range start; defaults to 30 days ago |
 | end_date | datetime | Query parameter for the range end; defaults to the current time |
 | data_points | integer | Query parameter for the number of points to return; between 1 and 500, default 20 |
@@ -463,7 +533,7 @@ The token is obtained from the registration or login service. The authenticated 
 | volume | float | Volume at the data point |
 
 **Usage / Interaction Rules:**
-- Send a GET request to /assets/{asset_id}/chart_custom with the desired range and resolution
+- Send a GET request to /assets/{symbol}/chart_custom with the desired range and resolution
 - Caller must be authenticated
 - Returns 200 OK with the sampled series
 - Returns 422 Unprocessable Entity if data_points is outside the permitted range
@@ -474,13 +544,13 @@ The token is obtained from the registration or login service. The authenticated 
 
 **Description:** Retrieves an OHLCV series for an asset over a predefined interval.
 
-**Endpoint:** GET /assets/{asset_id}/chart_predef
+**Endpoint:** GET /assets/{symbol}/chart_predef
 
 **Inputs:**
 
 | Name | Type | Description |
 |------|------|-------------|
-| asset_id | integer | Path variable identifying the asset |
+| symbol | string | Path variable identifying the asset by ticker symbol; resolved internally to the asset's identifier |
 | interval | Interval (enum) | Query parameter, one of `1d`, `1w`, `1m`, `6m`, `1y`; default `1d` |
 | user_id | integer | Extracted automatically from the JWT bearer token |
 
@@ -496,7 +566,7 @@ The token is obtained from the registration or login service. The authenticated 
 | volume | float | Volume at the data point |
 
 **Usage / Interaction Rules:**
-- Send a GET request to /assets/{asset_id}/chart_predef?interval={interval}
+- Send a GET request to /assets/{symbol}/chart_predef?interval={interval}
 - Caller must be authenticated
 - Returns 200 OK with the series
 - Returns 422 Unprocessable Entity if the interval is not one of the permitted values
@@ -528,7 +598,58 @@ The token is obtained from the registration or login service. The authenticated 
 **Usage / Interaction Rules:**
 - Send a GET request to /real_time/points/{symbol}
 - Ticks are written by a background polling service; clients poll this endpoint to refresh live views
+- These are the ticks the Trading service reads from when pricing an order (see [Execute Trade Service](#execute-trade-service))
 - Returns 200 OK with the tick series
+
+---
+
+### Get Real-Time Symbol List Service
+
+**Description:** Retrieves the set of symbols currently tracked by the real-time polling service.
+
+**Endpoint:** GET /real_time/list
+
+**Inputs:** None
+
+**Outputs:**
+
+| Name | Type | Description |
+|------|------|-------------|
+| symbols | List\<string\> | Tickers currently tracked in real time |
+| count | integer | Number of tracked symbols |
+
+**Usage / Interaction Rules:**
+- Send a GET request to /real_time/list - no authentication required
+- Returns 200 OK with the symbol list
+
+---
+
+### Get Top Movers Service
+
+**Description:** Retrieves the assets with the largest price movement, based on real-time market data.
+
+**Endpoint:** GET /real_time/movers
+
+**Inputs:**
+
+| Name | Type | Description |
+|------|------|-------------|
+| limit | integer | Query parameter for the number of movers to return; default 10 |
+
+**Outputs:** a list of mover objects under `movers`.
+
+| Name | Type | Description |
+|------|------|-------------|
+| ticker | string | Symbol of the asset |
+| current_price | float | Latest price |
+| daily_high | float | Highest price so far in the current day |
+| daily_low | float | Lowest price so far in the current day |
+| pct_change | float | Percentage price change used to rank movers |
+| timestamp | string | When the figures were produced |
+
+**Usage / Interaction Rules:**
+- Send a GET request to /real_time/movers?limit={limit} - no authentication required
+- Returns 200 OK with the top movers, ranked by percentage change
 
 ---
 
@@ -600,7 +721,8 @@ The token is obtained from the registration or login service. The authenticated 
 - Caller must be authenticated
 - Records are returned in ascending timestamp order
 - Returns 200 OK with the history
-- Returns 404 Not Found if no price history exists for the symbol in the requested period
+- Returns 404 Not Found if the symbol exists but has no price history in the requested period
+- **Known issue:** a symbol that does not correspond to any known asset currently causes an unhandled server error (500) instead of a 404
 
 ---
 
@@ -632,7 +754,45 @@ The token is obtained from the registration or login service. The authenticated 
 
 ---
 
+### Calculate Greeks Service
+
+**Description:** Computes option Greeks directly from caller-supplied inputs, without reading or writing any stored data.
+
+**Endpoint:** POST /greeks/calculate
+
+**Inputs:**
+
+| Name | Type | Description |
+|------|------|-------------|
+| current_price | float | Current price of the underlying |
+| strike_price | float | Strike price of the option |
+| time_to_expire | float | Time to expiry, in years |
+| interest_rate | float | Risk-free interest rate |
+| sigma | float | Volatility of the underlying |
+| option_type | string | `call` or `put` |
+| user_id | integer | Extracted automatically from the JWT bearer token |
+
+**Outputs:**
+
+| Name | Type | Description |
+|------|------|-------------|
+| delta | float | Change in option price per 1 unit move in the underlying |
+| gamma | float | Change in delta per 1 unit move in the underlying |
+| theta | float | Change in option price per year of time decay |
+| vega | float | Change in option price per 1.00 change in volatility |
+| rho | float | Change in option price per 1.00 change in the risk-free rate |
+
+**Usage / Interaction Rules:**
+- Send a POST request to /greeks/calculate with the option parameters in JSON format
+- Caller must be authenticated
+- This is a stateless calculation, distinct from [Get Greeks By Symbol Service](#get-greeks-by-symbol-service), which reads previously stored, symbol-based results
+- Returns 200 OK with the calculated Greek values
+
+---
+
 ## 3.2.4.8 Simulation Services
+
+> **Known issue affecting this section:** the API does not currently register a global handler for validation-style errors raised inside the simulation service. As a result, several cases documented below as 422 (or, for a missing simulation, as 403/404) are presently returned as an unhandled **500 Internal Server Error** instead. This affects [Create Practice Simulation Service](#create-practice-simulation-service), [Append Simulation Actions Service](#append-simulation-actions-service), and [Finalise Practice Simulation Service](#finalise-practice-simulation-service). The intended contract is documented below; clients should be defensive around 500 responses from these three endpoints until this is fixed.
 
 ### Get Strategy List Service
 
@@ -717,6 +877,7 @@ The token is obtained from the registration or login service. The authenticated 
 | status | string | Lifecycle status of the simulation; `in_progress` on creation |
 | positions | Map\<string, Decimal\> | Opening quantity held per symbol |
 | nav | Decimal | Net asset value of the simulation at the start |
+| bars | Map\<string, List\<OHLCVBar\>\> | Historical OHLCV bars used to seed the simulation, keyed by symbol |
 
 **Usage / Interaction Rules:**
 - Send a POST request to /simulation/practice/simulate with the simulation configuration in JSON format
@@ -726,7 +887,7 @@ The token is obtained from the registration or login service. The authenticated 
 - Simulation balances and positions are entirely separate from live practice accounts
 - Returns 200 OK with the created simulation session
 - Returns 401 Unauthorized if the caller is not authenticated
-- Returns 422 Unprocessable Entity if the symbol count or date range exceeds the permitted limits, or the allocations do not sum to a valid fraction
+- Intended to return 422 Unprocessable Entity if the symbol count or date range exceeds the permitted limits, or the allocations do not sum to a valid fraction; currently returns 500 Internal Server Error instead (see the known-issue note above)
 
 ---
 
@@ -771,8 +932,8 @@ Each `SimulationAction` contains:
 - Actions are appended to the simulation's action log; the log is the record of the user's decisions
 - Returns 200 OK with the updated session state
 - Returns 401 Unauthorized if the caller is not authenticated
-- Returns 403 Forbidden if the simulation belongs to another user
-- Returns 422 Unprocessable Entity if a quantity is not positive, a timestamp falls outside the simulation date range, or no historical bar exists for the action's date
+- Intended to return 403 Forbidden if the simulation belongs to another user; currently returns 403 correctly only when the simulation exists — a nonexistent simulation_id currently returns 500 Internal Server Error instead of 403/404 (see the known-issue note above)
+- Intended to return 422 Unprocessable Entity if a quantity is not positive, a timestamp falls outside the simulation date range, or no historical bar exists for the action's date; currently returns 500 Internal Server Error instead (see the known-issue note above)
 
 ---
 
@@ -799,7 +960,7 @@ Each `SimulationAction` contains:
 | end_date | date | Last date of the simulation period |
 | initial_balance | Decimal | Balance the simulation started with |
 | summary | SimulationSummary | Performance summary of the simulation |
-| errors | List\<string\> | Any non-fatal problems encountered while finalising |
+| errors | List\<string\> | Reserved for non-fatal problems encountered while finalising; not currently populated by the service and always empty/null |
 
 The `summary` object contains:
 
@@ -817,7 +978,7 @@ The `summary` object contains:
 - Finalisation marks the simulation complete and persists its summary; further actions should not be appended
 - Returns 200 OK with the finalised simulation and its summary
 - Returns 401 Unauthorized if the caller is not authenticated
-- Returns 403 Forbidden if the simulation belongs to another user
+- Intended to return 403 Forbidden if the simulation belongs to another user; currently returns 403 correctly only when the simulation exists — a nonexistent simulation_id currently returns 500 Internal Server Error instead (see the known-issue note above)
 
 ---
 
@@ -851,6 +1012,7 @@ The `summary` object contains:
 
 **Usage / Interaction Rules:**
 - Send a POST request to /reports/ with `{"period": "daily"}` or `{"period": "weekly"}` in JSON format
+- There is no `ticker` input: the service scans all tracked assets and reports on the first one with sufficient historical data; the caller cannot choose which asset the report covers
 - A daily report is built from the last 2 daily bars; a weekly report is built from the last 7
 - The report row is created first, then its sections are computed from historical OHLCV data
 - Returns 200 OK with the generated report section
@@ -894,7 +1056,63 @@ The `summary` object contains:
 
 ---
 
-## 3.2.4.10 System Services
+## 3.2.4.10 News Services
+
+### Create News Item Service
+
+**Description:** Records a news item associated with a ticker.
+
+**Endpoint:** POST /news/create
+
+**Inputs:**
+
+| Name | Type | Description |
+|------|------|-------------|
+| user_id | integer | Extracted automatically from the JWT bearer token |
+| timestamp | datetime | When the news item occurred/was published |
+| category | string | Category of the news item |
+| description | string | Short description of the news item |
+| source | string | Optional source of the news item |
+| author | string | Optional author of the news item |
+| full_story | string | Full text of the news item |
+| ticker | string | Symbol the news item relates to |
+
+**Outputs:** the created news item, echoing the input fields plus a generated identifier.
+
+**Usage / Interaction Rules:**
+- Send a POST request to /news/create with the news item in JSON format
+- Caller must be authenticated
+- Returns 200 OK with the created news item
+- Returns 401 Unauthorized if the caller is not authenticated
+
+---
+
+### Query News Service
+
+**Description:** Retrieves news items for a ticker within a date range.
+
+**Endpoint:** POST /news
+
+**Inputs:**
+
+| Name | Type | Description |
+|------|------|-------------|
+| user_id | integer | Extracted automatically from the JWT bearer token |
+| start_date | datetime | Start of the date range to query |
+| end_date | datetime | End of the date range to query |
+| ticker | string | Symbol to retrieve news for |
+
+**Outputs:** a list of news items under `news_items`.
+
+**Usage / Interaction Rules:**
+- Send a POST request to /news with the query parameters in JSON format
+- Caller must be authenticated
+- Returns 200 OK with the matching news items
+- Returns 401 Unauthorized if the caller is not authenticated
+
+---
+
+## 3.2.4.11 System Services
 
 ### Health Check Service
 
@@ -917,6 +1135,27 @@ The `summary` object contains:
 
 ---
 
+### Demo Service
+
+**Description:** Returns a mock demo payload used for showcasing the platform without live data.
+
+**Endpoint:** GET /demo
+
+**Inputs:** None
+
+**Outputs:**
+
+| Name | Type | Description |
+|------|------|-------------|
+| message | string | Demo message |
+| active_users | integer | Mock count of active users |
+
+**Usage / Interaction Rules:**
+- Send a GET request to /demo - no authentication required
+- Returns 200 OK with the demo payload
+
+---
+
 ### Epic Status Service
 
 **Description:** Reports the health of an individual service area. Each epic exposes its own status endpoint under its route prefix.
@@ -933,6 +1172,7 @@ The `summary` object contains:
 | GET /real_time/status | Real Time Data |
 | GET /greeks/status | Greeks |
 | GET /simulation/status | Simulation |
+| GET /news/status | News |
 | GET /ui/status | UI |
 
 **Inputs:** None
