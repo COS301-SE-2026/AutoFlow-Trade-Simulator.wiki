@@ -57,7 +57,7 @@ Enumerations:
 
 [[link to the new location]](https://github.com/COS301-SE-2026/AutoFlow-Trade-Simulator/wiki/Functional-Requirements)
 
-## 4.1.6 Quality Requirements
+#### 4.1.6 Quality Requirements
 
 ### Availability and Reliability
 
