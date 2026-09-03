@@ -24,7 +24,7 @@ What can be stated with absolute confidence is QR 1.2. The chunk compression run
 |  | Requirement | Target |
 | :--- | :---: | :---: |
 | QR 2.1 | Minimal latency for users under expected load  | Under 2 seconds for 90% of requests |
-| QR 2.2 | Concurrent user activity supported | At minimum 500 |
+| QR 2.2 | Concurrent user activity supported | At minimum 50 |
 
 </div>
 
@@ -38,7 +38,7 @@ What can be stated with absolute confidence is QR 1.2. The chunk compression run
 
 ### Noted and addressed.
 
-We are aware that Amazon offers RDS (Amazon's managed database service), but due to the nature of the data we are storing and the limitations imposed by basic cloud database offerings, we cannot use a standard RDS instance as it does not permit the installation of engine extensions. Because the crux of our performance gains comes from TimescaleDB's automated continuous chuck compression and time-series calculations, we opted for an attached storage instance that would allow us to install our engine extension. This design choice greatly helps when it comes to supporting 500 concurrent users.
+We are aware that Amazon offers RDS (Amazon's managed database service), but due to the nature of the data we are storing and the limitations imposed by basic cloud database offerings, we cannot use a standard RDS instance as it does not permit the installation of engine extensions. Because the crux of our performance gains comes from TimescaleDB's automated continuous chuck compression and time-series calculations, we opted for an attached storage instance that would allow us to install our engine extension. This design choice greatly helps when it comes to supporting 50 concurrent users.
 
 # QR3: Maintainability
 
