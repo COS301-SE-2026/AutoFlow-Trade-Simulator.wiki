@@ -17,6 +17,11 @@ The database architecture leverages TimescaleDB hypertables to automatically chu
 
 What can be stated with absolute confidence is QR 1.2. The chunk compression runs as an automated background policy within the database engine itself, requiring zero application logic or manual intervention. As ingestion volume grows, older data is compressed transparently without impacting active write performance. Bounding disk growth past initial storage limits is managed simply by configuring chunk intervals and retention policies, rather than altering the core architecture. 
 
+**Test:**
+Before compression enabled: TimescaleDB reports size on disk as 154 MB for approx. 800 000 entries
+After compression enabled: TimescaleDB reports size on disk as 23 MB for approx. 800 000 entries
+Compression ratio achieved: ~85%
+
 # QR2: Performance
 
 <div align="center">
@@ -30,7 +35,7 @@ What can be stated with absolute confidence is QR 1.2. The chunk compression run
 
 ### How our architecture supports this.
 
-**Backend and database services are on the same server instance:** Due to the database's unique design and structure both the backend systems and database systems run on the same Amazon EC2 instance. This allows the backend to talk to the database with near 0 latency helping keep responses in the sub 2000ms range.
+**Backend and database services are on the same server instance:** Due to the database's design and structure both the backend systems and database systems run on the same Amazon EC2 instance. This allows the backend to talk to the database with near 0 latency helping keep responses in the sub 2000ms range.
 
 **Stateless JWT authentication:** JWT is used to verify if a user is logged in by checking its signature. The backend services don't need to look up a session record to identify each request, hence zero resources are wasted on database calls.
 
@@ -39,6 +44,9 @@ What can be stated with absolute confidence is QR 1.2. The chunk compression run
 ### Noted and addressed.
 
 We are aware that Amazon offers RDS (Amazon's managed database service), but due to the nature of the data we are storing and the limitations imposed by basic cloud database offerings, we cannot use a standard RDS instance as it does not permit the installation of engine extensions. Because the crux of our performance gains comes from TimescaleDB's automated continuous chuck compression and time-series calculations, we opted for an attached storage instance that would allow us to install our engine extension. This design choice greatly helps when it comes to supporting 50 concurrent users.
+
+**Test:**
+k6 were done on the k6 testing branch but the results were unable to be uploaded in time. They will feature in the presentation.
 
 # QR3: Maintainability
 
@@ -61,7 +69,15 @@ We are aware that Amazon offers RDS (Amazon's managed database service), but due
 
 ### Noted and addressed.
 
-We are aware that relying entirely on code coverage metrics does not guarantee the complete absence of bugs. However, high unit and integration coverage serves as our primary defense against regressions, ensuring that future features or refactors don't break existing core app logic.    
+We are aware that relying entirely on code coverage metrics does not guarantee the complete absence of bugs. However, high unit and integration coverage serves as our primary defense against regressions, ensuring that future features or refactors don't break existing core app logic.
+
+**Tests:**
+Code Coverage: 65% as of 4 September 2026
+
+Additionally, SonarQube report:
+Maintainability: A
+Duplications: 1.1%
+
 
 # QR4: Security
 
@@ -88,6 +104,8 @@ We are aware that relying entirely on code coverage metrics does not guarantee t
 
 We are aware that relying solely on endpoint-level authorization does not protect against all network-level vectors of attack. Consequently, token-based request validation is used to authenticate a request. Furthermore, JWT tokens are designed with short expiration windows to mitigate risks associated with token theft or replay attacks without introducing unnecessary database authentication overhead.
 
+**Tests:**
+SonarQube Security Rating: A with 0 issues
 
 # QR5: Usability
 
