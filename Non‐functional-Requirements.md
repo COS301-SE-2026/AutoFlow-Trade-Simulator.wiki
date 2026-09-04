@@ -108,6 +108,31 @@ We are aware that relying solely on endpoint-level authorization does not protec
 
 **Standardized UI Systems for Accessibility and Usability:** To maintain a low barrier to entry, the UI utilizes standardized color contrast ratios, clear typographical hierarchies, and responsive layout primitives. This ensures consistent rendering across various device viewports while meeting WCAG 2.2 AA accessibility baselines.
 
+**Tests:**
+**Accessibility Audit Summary – Lighthouse Report**
+
+**Overview**  
+Eight pages were evaluated for accessibility. Scores represent the weighted Lighthouse accessibility metric.
+
+**Page Scores**  
+
+| Page | Score |
+|------|-------|
+| / (Home) | 1.00 |
+| /login | 0.99 |
+| /signup | 0.99 |
+| /dashboard | 0.92 |
+| /portfolio | 0.90 |
+| /assets/AAPL | 0.89 |
+| /help | 0.89 |
+| /learning | 0.88 |
+
+**Aggregate Metrics**  
+- Mean score: 0.93 (93%)  
+- Median score: 0.895 (89.5%)  
+- Range: 0.88 – 1.00  
+- Pages below 0.90: 3 (assets/AAPL, help, learning)  
+
 ### Noted and addressed.
 
 We are aware that intuitive UI design alone does not guarantee high user satisfaction without empirical validation. Consequently, user interface iterations are evaluated using standardized System Usability Scale (SUS) surveys during User Acceptance Testing (UAT) sessions. Feedback from these tests directly informs UI refinement, ensuring the platform consistently meets or exceeds the target 70% usability benchmark prior to final release.
