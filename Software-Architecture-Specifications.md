@@ -1122,7 +1122,7 @@ environments, detailing communication paths, network boundaries, protocols, and 
 
 ### Deployment Diagram
 
-<img width="1132" height="792" alt="image" src="https://github.com/user-attachments/assets/32c845fe-14a5-46c9-bc4d-ae78791b0cae" />
+<img width="680" height="930" alt="deployment_architecture" src="https://github.com/user-attachments/assets/89f7a2eb-4d2f-459b-b421-dce01ffe2e7a" />
 
 ---
 
@@ -1190,6 +1190,6 @@ Blue/Green) and worker deployments (handled natively via `ubuntu-24.04-arm` runn
 
 ## CI/CD Pipeline Diagram
 
-<img width="1086" height="747" alt="image" src="https://github.com/user-attachments/assets/4e937ab5-e1a3-48de-ba7b-a00b07607766" />
+<img width="300" height="362" alt="cicd_pipeline_migration_fix" src="https://github.com/user-attachments/assets/44a9df4b-3a1f-4dac-8c1e-53e6790cfabc" />
 
 ---
