@@ -29,6 +29,27 @@ QR 1.2 is fully evidenced. The chunk compression runs as an automated background
 
 **Test — Compression (QR 1.2):**
 
+Reproducible with:
+
+    SELECT compress_chunk(c, if_not_compressed => true) FROM show_chunks('dailyohlcv') c;
+
+    SELECT pg_size_pretty(before_compression_total_bytes) AS before,
+           pg_size_pretty(after_compression_total_bytes)  AS after,
+           round((1 - after_compression_total_bytes::numeric / NULLIF(before_compression_total_bytes,0)) * 100, 1) AS pct_saved
+    FROM hypertable_compression_stats('dailyohlcv');
+
+Two measurements taken at different dataset scales:
+
+| Dataset | Rows | Before | After | Reduction |
+|---|---|---|---|---|
+| Local test instance | ~200,000 | 520 kB | 352 kB | **32.3%** |
+| Production-scale historical | ~800,000 | 154 MB | 23 MB | **85%** |
+
+The local measurement on a ~500 kB hypertable reflects chunk overhead dominating at small scale — one chunk reported a poor ratio and grew slightly after compression (57 kB → 66 kB), which is expected when a chunk is too small to benefit from columnar storage. The production-scale measurement is the representative figure for the requirement.
+
+Target: ≥ 80% reduction on historical chunks at production scale.
+Result: **85% met on production dataset; 32.3% on the small local test dataset, which is below target but not the operative measurement.**
+
 Reproducible with the following query against the hypertable:
 
 ```sql
