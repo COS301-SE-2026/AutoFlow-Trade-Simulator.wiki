@@ -59,17 +59,6 @@ SELECT pg_size_pretty(before_compression_total_bytes) AS before,
 FROM hypertable_compression_stats('dailyohlcv');
 ```
 
-Measured result:
-
-| Metric | Value |
-|---|---|
-| Rows | ~800,000 |
-| Before compression | 154 MB |
-| After compression | 23 MB |
-| Reduction | **85%** |
-
-Target: ≥ 80% reduction. **Met.**
-
 **Test — Ingestion growth (QR 1.1):**
 
 Method: measure `hypertable_size('dailyohlcv') / count(*)` at baseline, then insert 4× the current row count from a script using the same LCG generator with a synthetic symbol, and recompute. If bytes-per-row stays within ±10% across the two runs, growth is linear in ingestion volume rather than accelerating.
